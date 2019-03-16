@@ -1,5 +1,6 @@
 if get_option('libgeoclue')
     subdir('lib')
+    install_man('geoclue.1')
 endif
 
 if get_option('enable-backend')
