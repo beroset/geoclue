@@ -1,0 +1,64 @@
+.\" geoclue man page 
+.TH geoclue 3 "15 March 2019" | "1.0" "geoclue man page"
+.DD 15/03/2019
+.DT geoclue 3
+.SH NAME
+geoclue \- a geolocation service
+.ND geoclue geolocation freedesktop
+.SH SYNOPSIS
+Geoclue is a D\-Bus service that provides location information.
+.PP
+The goal of the project is to enable the creation of location\-aware applications with
+great simplitity.
+.P
+This is achieved by using all the possible sources of (geo)location in order
+to find the most precise user\'s location:
+.IP "\(bu" 2
+WiFi\-based geolocation (accuracy: in meters)
+.IP "\(bu" 2
+GPS(A) receivers (accuracy: in centimeters)
+.IP "\(bu" 2
+GPS of other devices on the local network, e\.g smartphones (accuracy: in centimeters)
+.IP "\(bu" 2
+3G modems (accuracy: in kilometers, unless modem has GPS)
+.IP "\(bu" 2
+GeoIP (accuracy: city\-level)
+.P
+WiFi\-based geolocation makes use of Mozilla Location Service <https://wiki\.mozilla\.org/CloudServices/Location>.
+.PP
+If geoclue is unable to locate you it can be fixed by installing and running a simple app <https://wiki\.mozilla\.org/CloudServices/Location#Contributing>
+on your phone (currently only on Android). To use your phone\'s GPS, you\'ll need to install the latest version of the GeoclueShare app
+<https://github\.com/ankitstarski/GeoclueShare/releases> on it. Geoclue used to also do reverse\-geocoding but that functionality has been dropped
+in favour of the geocode\-glib library <http://ftp\.gnome\.org/pub/GNOME/sources/geocode\-glib>
+.SH USAGE
+There is more detailed documentation on the following sites:
+.IP "\(bu" 2
+D\-Bus API: <http://www\.freedesktop\.org/software/geoclue/docs>
+.IP "\(bu" 2
+libgeoclue API: <https://www\.freedesktop\.org/software/geoclue/docs/libgeoclue>
+.IP "\(bu" 2
+Example of how a C application can locate its user: <http://cgit\.freedesktop\.org/geoclue/plain/demo/where\-am\-i\.c>
+.SH COMMUNITY
+.IP "\(bu" 2
+Discuss on the mailing list: <http://lists\.freedesktop\.org/mailman/listinfo/geoclue>
+.IP "\(bu" 2
+Chat on #gnome\-maps on irc\.gimp\.org
+.SH BUGS
+Issues are handled in Gitlab: <https://gitlab\.freedesktop\.org/geoclue/geoclue/issues>.
+.SH HISTORY
+Geoclue got started during GNOME Summit 2006 in Boston\. At least Keith Preston and Tuomas Kuosmanen can be blamed\. There was a total rewrite after version 0\.9\. The tag "0\.9" (as in git checkout 0\.9) can be used to get the old code. There was yet another rewrite that we call geoclue2 starting from version 1\.99\. 
+.SH SEE ALSO
+The code is is available as a tar\-ball and in a Git repository\ in the following locations:
+.P
+- For latest release tarballs, use the \'Download\' option of Gitlab on the tag of your choice:
+.P
+<https://gitlab\.freedesktop\.org/geoclue/geoclue/tags>
+.P
+- For older releases (pre\-2\.4\.13) visit:  <http://www\.freedesktop\.org/software/geoclue/releases/2\.4>
+.P
+- Main Git repository: <https://gitlab\.freedesktop\.org/geoclue/geoclue>
+.SH COPYRIGHT
+Copyright © 2009 Free Software Foundation, Inc.
+.PP
+License GPLv2+: GNU GPL version 2 or later <http://gnu.org/licenses/gpl-2.0.html>. This is free software: you are
+free to change and redistribute it. There is NO WARRANTY, to the extent permitted by law. 
