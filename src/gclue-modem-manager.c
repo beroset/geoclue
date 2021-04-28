@@ -419,17 +419,69 @@ on_get_cdma_ready (GObject      *source_object,
 
 static gboolean
 is_location_gga_same (GClueModemManager *manager,
-                       const char       *new_gga)
+                      const char       *new_gga)
 {
         GClueModemManagerPrivate *priv = manager->priv;
         const char *gga;
+#if MM_CHECK_VERSION(1, 14, 0)
+        g_autofree char *trace_type = NULL;
+#endif
 
         if (priv->location_nmea == NULL)
                 return FALSE;
 
+#if MM_CHECK_VERSION(1, 14, 0)
+        trace_type = g_strndup (new_gga, 6);
+        gga = mm_location_gps_nmea_get_trace (priv->location_nmea, trace_type);
+#else
         gga = mm_location_gps_nmea_get_trace (priv->location_nmea, "$GPGGA");
+#endif
         return (g_strcmp0 (gga, new_gga) == 0);
 }
+
+#if MM_CHECK_VERSION(1, 14, 0)
+static void
+gps_nmea_get_traces (GClueModemManager *manager,
+                     MMLocationGpsNmea *location_nmea)
+{
+        const gchar *sentence;
+        g_auto(GStrv) sentences = NULL;
+        static const gchar *traces[3];
+        guint index = 0;
+        gint i = 0;
+
+        sentences = mm_location_gps_nmea_get_traces (location_nmea);
+        if (sentences == NULL)
+                return;
+
+        for (index = 0; index < g_strv_length (sentences); index++) {
+                sentence = sentences[index];
+                if (sentence != NULL && gclue_nmea_type_is (sentence, "GGA")) {
+                        if (is_location_gga_same (manager, sentence)) {
+                                g_debug ("New GGA trace is same as last one: %s", sentence);
+                                return;
+                        }
+                        g_debug ("New GGA trace: %s", sentence);
+                        traces[i++] = sentence;
+                        goto new_trace;
+                }
+
+                if (sentence != NULL && gclue_nmea_type_is (sentence, "RMC")) {
+                        g_debug ("New RMC trace: %s", sentence);
+                        traces[i++] = sentence;
+                        goto new_trace;
+                }
+        }
+        traces[i] = NULL;
+
+        if (traces[0] == NULL) {
+                g_debug ("No GGA or RMC trace");
+                return;
+        }
+new_trace:
+        g_signal_emit (manager, signals[FIX_GPS], 0, traces);
+}
+#endif
 
 static void
 on_get_gps_nmea_ready (GObject      *source_object,
@@ -440,10 +492,12 @@ on_get_gps_nmea_ready (GObject      *source_object,
         GClueModemManagerPrivate *priv = manager->priv;
         MMModemLocation *modem_location = MM_MODEM_LOCATION (source_object);
         g_autoptr(MMLocationGpsNmea) location_nmea = NULL;
+        GError *error = NULL;
+#if !MM_CHECK_VERSION(1, 14, 0)
         static const gchar *sentences[3];
         const gchar *gga, *rmc;
         gint i = 0;
-        GError *error = NULL;
+#endif
 
         location_nmea = mm_modem_location_get_gps_nmea_finish (modem_location,
                                                                res,
@@ -459,7 +513,9 @@ on_get_gps_nmea_ready (GObject      *source_object,
                 g_debug ("No NMEA");
                 return;
         }
-
+#if MM_CHECK_VERSION(1, 14, 0)
+        gps_nmea_get_traces (manager, location_nmea);
+#else
         gga = mm_location_gps_nmea_get_trace (location_nmea, "$GPGGA");
         if (gga != NULL && gclue_nmea_type_is (gga, "GGA")) {
                 if (is_location_gga_same (manager, gga)) {
@@ -480,7 +536,7 @@ on_get_gps_nmea_ready (GObject      *source_object,
                 g_debug ("No GGA or RMC trace");
         else
                 g_signal_emit (manager, signals[FIX_GPS], 0, sentences);
-
+#endif
         g_clear_object (&priv->location_nmea);
         priv->location_nmea = g_steal_pointer (&location_nmea);
 }
