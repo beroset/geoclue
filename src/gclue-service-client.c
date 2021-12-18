@@ -121,6 +121,27 @@ emit_location_updated (GClueServiceClient *client,
 }
 
 static gboolean
+accuracy_below_threshold (GClueServiceClient *client,
+                          GClueLocation      *location)
+{
+        GClueServiceClientPrivate *priv = client->priv;
+        gdouble dist, cur_accuracy, new_accuracy;
+
+        if (!priv->signaled_location)
+                return FALSE;
+
+        cur_accuracy = gclue_location_get_accuracy (priv->signaled_location);
+        new_accuracy = gclue_location_get_accuracy (location);
+        dist = gclue_location_get_distance_from (location,
+                                                 priv->signaled_location);
+
+        if (dist > new_accuracy || new_accuracy < cur_accuracy)
+                return FALSE;
+        else
+                return TRUE;
+}
+
+static gboolean
 distance_below_threshold (GClueServiceClient *client,
                           GClueLocation      *location)
 {
@@ -180,7 +201,8 @@ static gboolean
 below_threshold (GClueServiceClient *client,
                  GClueLocation      *location)
 {
-        return (distance_below_threshold (client, location) ||
+        return (accuracy_below_threshold (client, location) ||
+                distance_below_threshold (client, location) ||
                 time_below_threshold (client, location));
 }
 
