@@ -121,6 +121,27 @@ emit_location_updated (GClueServiceClient *client,
 }
 
 static gboolean
+accuracy_below_threshold (GClueServiceClient *client,
+                          GClueLocation      *location)
+{
+        GClueServiceClientPrivate *priv = client->priv;
+        gdouble dist, cur_accuracy, new_accuracy;
+
+        if (!priv->signaled_location)
+                return FALSE;
+
+        cur_accuracy = gclue_location_get_accuracy (priv->signaled_location);
+        new_accuracy = gclue_location_get_accuracy (location);
+        dist = gclue_location_get_distance_from (location,
+                                                 priv->signaled_location);
+
+        if (dist > new_accuracy || new_accuracy < cur_accuracy)
+                return FALSE;
+        else
+                return TRUE;
+}
+
+static gboolean
 distance_below_threshold (GClueServiceClient *client,
                           GClueLocation      *location)
 {
@@ -209,12 +230,21 @@ on_locator_location_changed (GObject    *gobject,
         if (new_location == NULL)
                 return; /* No location found yet */
 
-        if (priv->location != NULL && below_threshold (client, new_location)) {
-                g_debug ("Updating location, below threshold");
-                g_object_set (priv->location,
-                              "location", new_location,
-                              NULL);
-                return;
+        if (priv->location != NULL) {
+                gboolean bad_acc = accuracy_below_threshold (client,
+                                                             new_location);
+
+                if (bad_acc || below_threshold (client, new_location)) {
+                        /* Do not update locations failing the accuracy test,
+                         * for backwards compatibility */
+                        if (!bad_acc) {
+                                g_debug ("Updating location, below threshold");
+                                g_object_set (priv->location,
+                                              "location", new_location,
+                                              NULL);
+                        }
+                        return;
+                }
         }
 
         if (priv->prev_location != NULL)
