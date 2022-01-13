@@ -1,24 +1,46 @@
-conf = configuration_data()
-conf.set_quoted('VERSION', gclue_version)
-version_file = configure_file(output: 'version.xml',
-                              input: 'version.xml.in',
-                              configuration: conf)
+if get_option('docs') and not get_option('introspection')
+  error('API reference requires introspection.')
+endif
 
-content_files = [ '../../COPYING.LIB' ]
-scan_options = [ '--ignore-headers=config.h', '--rebuild-types' ]
-# Extra options to supply to gtkdoc-mkdb
-mkdb_options = [ '--output-format=xml' ]
-src_dir = [ 'public-api', 'libgeoclue' ]
+toml_conf = configuration_data()
+toml_conf.set('version', meson.project_version())
 
-fixxref_options = [ '--extra-dir=../html' ]
+gidocgen = find_program('gi-docgen', required: get_option('docs'))
 
-gnome.gtkdoc('libgeoclue',
-             main_xml: 'libgeoclue-docs.xml',
-             content_files: content_files,
-             gobject_typesfile: 'libgeoclue.types',
-             dependencies: libgeoclue_dep,
-             scan_args: scan_options,
-             fixxref_args: fixxref_options,
-             src_dir: src_dir,
-             mkdb_args: mkdb_options,
-             install: true)
+gidocgen_common_args = [
+  '--quiet',
+  '--no-namespace-dir',
+]
+
+if get_option('werror')
+  gidocgen_common_args += ['--fatal-warnings']
+endif
+
+docs_dir = datadir / 'doc'
+
+if get_option('docs')
+  source_toml = configure_file(
+    input: 'Geoclue.toml.in',
+    output: 'Geoclue.toml',
+    configuration: toml_conf,
+    install: true,
+    install_dir: docs_dir / 'geoclue2',
+  )
+
+  custom_target('geoclue-doc',
+    input: [ source_toml, geo_gir[0] ],
+    output: 'geoclue2',
+    command: [
+      gidocgen,
+      'generate',
+      gidocgen_common_args,
+      '--config=@INPUT0@',
+      '--output-dir=@OUTPUT@',
+      '--content-dir=@0@'.format(meson.current_source_dir()),
+      '@INPUT1@',
+    ],
+    build_by_default: true,
+    install: true,
+    install_dir: docs_dir,
+  )
+endif
