@@ -81,7 +81,7 @@ static GParamSpec *gParamSpecs[LAST_PROP];
 
 static void
 set_location (GClueLocator  *locator,
-              GClueLocation *location)
+              GClueLocation *new_location)
 {
         GClueLocation *cur_location;
 
@@ -92,16 +92,21 @@ set_location (GClueLocator  *locator,
 
         if (cur_location != NULL) {
             guint64 cur_timestamp, new_timestamp;
-            double dist, speed;
+            gdouble dist, speed;
+            gdouble cur_accuracy, new_accuracy;
 
             cur_timestamp = gclue_location_get_timestamp (cur_location);
-            new_timestamp = gclue_location_get_timestamp (location);
+            new_timestamp = gclue_location_get_timestamp (new_location);
             if (new_timestamp < cur_timestamp) {
                     g_debug ("New location older than current, ignoring.");
                     return;
             }
 
-            dist = gclue_location_get_distance_from (location, cur_location);
+            new_accuracy = gclue_location_get_accuracy (new_location);
+            cur_accuracy = gclue_location_get_accuracy (cur_location);
+            dist = new_accuracy +
+                   gclue_location_get_distance_from (new_location,
+                                                     cur_location);
             if (new_timestamp > cur_timestamp) {
                 guint64 age = new_timestamp - cur_timestamp;
 
@@ -117,16 +122,14 @@ set_location (GClueLocator  *locator,
                 speed = G_MAXDOUBLE;
             }
 
-            if (speed > MAX_SPEED &&
-                gclue_location_get_accuracy (location) >
-                gclue_location_get_accuracy (cur_location)) {
+            if (speed > MAX_SPEED && new_accuracy > cur_accuracy) {
                     g_debug ("Ignoring inaccurate high-speed location change");
                     return;
             }
         }
 
         gclue_location_source_set_location (GCLUE_LOCATION_SOURCE (locator),
-                                            location);
+                                            new_location);
 }
 
 static gint
