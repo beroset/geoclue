@@ -40,6 +40,25 @@
  * quickly as possible and do not care about accuracy (much).
  */
 
+/**
+ * GClueAccuracyLevel:
+ * @GCLUE_ACCURACY_LEVEL_NONE: Accuracy level unknown or unset.
+ * @GCLUE_ACCURACY_LEVEL_COUNTRY: Country-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_CITY: City-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_NEIGHBORHOOD: neighborhood-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_STREET: Street-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_EXACT: Exact accuracy. Typically requires GPS receiver.
+ *
+ * Used to specify level of accuracy requested by, or allowed for a client.
+ **/
+
+/**
+ * GClueClientProxyCreateFlags:
+ * @GCLUE_CLIENT_PROXY_CREATE_NONE: Empty set of create flags
+ * @GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE:
+ *      Automatically delete the client from the server when the [iface@Client] is
+ *      destroyed. This flag should usually be set.
+ **/
 #include <glib/gi18n.h>
 
 #include "gclue-simple.h"
