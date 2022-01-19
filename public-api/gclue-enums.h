@@ -36,8 +36,6 @@ typedef enum {/*< underscore_name=gclue_accuracy_level>*/
         GCLUE_ACCURACY_LEVEL_EXACT = 8,
 } GClueAccuracyLevel;
 
-const char *gclue_accuracy_level_get_string (GClueAccuracyLevel val);
-
 typedef enum {/*< underscore_name=gclue_client_proxy_create_flags>*/
         GCLUE_CLIENT_PROXY_CREATE_NONE        = 0,
         GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE = 1 << 0,
