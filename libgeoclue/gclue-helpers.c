@@ -453,7 +453,7 @@ gclue_client_proxy_create_full_sync (const char                 *desktop_id,
  *
  * Gets the nickname string for the [enum@AccuracyLevel] specified at @val.
  *
- * Returns: (transfer none): a string with the nickname, or %NULL if not found. Do not free the returned value.
+ * Returns: (transfer none) (nullable): a string with the nickname, or %NULL if not found. Do not free the returned value.
  */
 const char *
 gclue_accuracy_level_get_string (GClueAccuracyLevel val)
