@@ -934,23 +934,25 @@ gclue_location_set_speed_from_prev_location (GClueLocation *location,
         g_return_if_fail (prev_location == NULL ||
                           GCLUE_IS_LOCATION (prev_location));
 
-        if (prev_location == NULL) {
-               speed = GCLUE_LOCATION_SPEED_UNKNOWN;
+        speed = GCLUE_LOCATION_SPEED_UNKNOWN;
 
+        if (prev_location == NULL)
                goto out;
-        }
+
+        if (gclue_location_get_accuracy (location) > WIFI_MAX_ACCURACY ||
+            gclue_location_get_accuracy (prev_location) > WIFI_MAX_ACCURACY)
+                goto out;
 
         timestamp = gclue_location_get_timestamp (location);
         prev_timestamp = gclue_location_get_timestamp (prev_location);
-
-        if (timestamp <= prev_timestamp) {
-               speed = GCLUE_LOCATION_SPEED_UNKNOWN;
-
+        if (timestamp <= prev_timestamp)
                goto out;
-        }
 
         speed = gclue_location_get_distance_from (location, prev_location) /
                 (timestamp - prev_timestamp);
+
+        if (speed > MAX_COMPUTED_SPEED)
+                speed = GCLUE_LOCATION_SPEED_UNKNOWN;
 
 out:
         location->priv->speed = speed;
