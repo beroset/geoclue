@@ -60,6 +60,22 @@
     </property>
 
     <!--
+        DisableAccuracyThreshold:
+
+        Boolean value which disables the accuracy check. This value is used
+        by the service when it gets new location info. If the accuracy check
+        is enabled, the LocationUpdated signal is emitted only if the
+        distance between the new and the previously signaled location is
+        larger than the Accuracy property of the new location, or if the new
+        location has better accuracy. The default value is false. If
+        DisableAccuracyThreshold is true, the accuracies of the new and
+        previous location do not have an effect on the signal emission.
+    -->
+    <property name="DisableAccuracyThreshold" type="b" access="readwrite">
+        <annotation name="org.freedesktop.Accounts.DefaultValue" value="false"/>
+    </property>
+
+    <!--
         DesktopId:
 
         The desktop file id (the basename of the desktop file). This property

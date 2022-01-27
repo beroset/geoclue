@@ -52,6 +52,7 @@ struct _GClueServiceClientPrivate
         GClueLocation *signaled_location;
         guint distance_threshold;
         guint time_threshold;
+        gboolean disable_accuracy_threshold;
 
         GClueLocator *locator;
 
@@ -231,7 +232,8 @@ on_locator_location_changed (GObject    *gobject,
                 return; /* No location found yet */
 
         if (priv->location != NULL) {
-                gboolean bad_acc = accuracy_below_threshold (client,
+                gboolean bad_acc = !priv->disable_accuracy_threshold &&
+                                   accuracy_below_threshold (client,
                                                              new_location);
 
                 if (bad_acc || below_threshold (client, new_location)) {
@@ -870,6 +872,13 @@ gclue_service_client_handle_set_property (GDBusConnection *connection,
                 g_debug ("%s: New time-threshold:  %u",
                          G_OBJECT_TYPE_NAME (client),
                          priv->time_threshold);
+        } else if (ret &&
+                   strcmp (property_name, "DisableAccuracyThreshold") == 0) {
+                priv->disable_accuracy_threshold =
+                        gclue_dbus_client_get_disable_accuracy_threshold (client);
+                g_debug ("%s: New disable-accuracy-threshold:  %u",
+                         G_OBJECT_TYPE_NAME (client),
+                         priv->disable_accuracy_threshold);
         }
 
         return ret;
