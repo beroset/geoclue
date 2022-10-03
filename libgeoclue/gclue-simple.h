@@ -76,6 +76,7 @@ void            gclue_simple_new_with_thresholds
                                            GClueAccuracyLevel  accuracy_level,
                                            guint               time_threshold,
                                            guint               distance_threshold,
+                                           gboolean            disable_accuracy_threshold,
                                            GCancellable       *cancellable,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);
@@ -86,6 +87,7 @@ GClueSimple *   gclue_simple_new_with_thresholds_sync
                                            GClueAccuracyLevel accuracy_level,
                                            guint              time_threshold,
                                            guint              distance_threshold,
+                                           gboolean           disable_accuracy_threshold,
                                            GCancellable      *cancellable,
                                            GError           **error);
 GClueClient *   gclue_simple_get_client   (GClueSimple        *simple);

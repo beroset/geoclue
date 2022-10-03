@@ -117,16 +117,10 @@ set_location (GClueLocator  *locator,
                 speed = G_MAXDOUBLE;
             }
 
-            if ((dist <= gclue_location_get_accuracy (location) ||
-                 speed > MAX_SPEED) &&
+            if (speed > MAX_SPEED &&
                 gclue_location_get_accuracy (location) >
                 gclue_location_get_accuracy (cur_location)) {
-                    /* We only take the new location if either the previous one
-                     * lies outside its accuracy circle and was reachable with
-                     * a reasonable speed, OR it is more or as accurate as
-                     * the previous one.
-                     */
-                    g_debug ("Ignoring less accurate new location");
+                    g_debug ("Ignoring inaccurate high-speed location change");
                     return;
             }
         }

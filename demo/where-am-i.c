@@ -195,6 +195,7 @@ main (gint argc, gchar *argv[])
         gclue_simple_new_with_thresholds ("geoclue-where-am-i",
                                           accuracy_level,
                                           time_threshold,
+                                          FALSE,
                                           0,
                                           NULL,
                                           on_simple_ready,

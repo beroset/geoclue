@@ -59,6 +59,7 @@ struct _GClueSimplePrivate
         GClueAccuracyLevel accuracy_level;
         guint distance_threshold;
         guint time_threshold;
+        gboolean disable_accuracy_threshold;
 
         GClueClient *client;
         GClueLocation *location;
@@ -91,6 +92,7 @@ enum
         PROP_LOCATION,
         PROP_DISTANCE_THRESHOLD,
         PROP_TIME_THRESHOLD,
+        PROP_DISABLE_ACCURACY_THRESHOLD,
         LAST_PROP
 };
 
@@ -146,6 +148,11 @@ gclue_simple_get_property (GObject    *object,
                 g_value_set_uint (value, simple->priv->time_threshold);
                 break;
 
+        case PROP_DISABLE_ACCURACY_THRESHOLD:
+                g_value_set_boolean (value,
+                                     simple->priv->disable_accuracy_threshold);
+                break;
+
         default:
                 G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
         }
@@ -174,6 +181,11 @@ gclue_simple_set_property (GObject      *object,
 
         case PROP_TIME_THRESHOLD:
                 simple->priv->time_threshold = g_value_get_uint (value);
+                break;
+
+        case PROP_DISABLE_ACCURACY_THRESHOLD:
+                simple->priv->disable_accuracy_threshold =
+                        g_value_get_boolean (value);
                 break;
 
         default:
@@ -288,6 +300,30 @@ gclue_simple_class_init (GClueSimpleClass *klass)
         g_object_class_install_property (object_class,
                                          PROP_TIME_THRESHOLD,
                                          gParamSpecs[PROP_TIME_THRESHOLD]);
+
+        /**
+         * GClueSimple:disable-accuracy-threshold:
+         *
+         * Boolean value which disables the accuracy check. This value is used
+         * by the service when it gets new location info. If the accuracy check
+         * is disabled, the accuracies of the new and previous locations do not
+         * affect on whether the LocationUpdated signal is emitted.
+         *
+         * When set to false (default), the signal is emitted only when the
+         * new location has an accuracy radius smaller than the distance to
+         * the previous location, or if the new location has better accuracy.
+         */
+        gParamSpecs[PROP_DISABLE_ACCURACY_THRESHOLD] = g_param_spec_boolean
+                ("disable-accuracy-threshold",
+                 "DisableAccuracyThreshold",
+                 "DisableAccuracyThreshold",
+                 FALSE,
+                 G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS |
+                 G_PARAM_CONSTRUCT_ONLY);
+        g_object_class_install_property
+                (object_class,
+                 PROP_DISABLE_ACCURACY_THRESHOLD,
+                 gParamSpecs[PROP_DISABLE_ACCURACY_THRESHOLD]);
 }
 
 static void
@@ -392,6 +428,10 @@ on_client_created (GObject      *source_object,
         if (priv->time_threshold != 0) {
                 gclue_client_set_time_threshold
                         (priv->client, priv->time_threshold);
+        }
+        if (priv->disable_accuracy_threshold) {
+                gclue_client_set_disable_accuracy_threshold
+                        (priv->client, priv->disable_accuracy_threshold);
         }
 
         priv->task = task;
@@ -886,6 +926,7 @@ gclue_simple_new_sync (const char        *desktop_id,
  * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
  * @time_threshold: Time threshold in seconds, 0 for no limit.
  * @distance_threshold: Distance threshold in meters, 0 for no limit.
+ * @disable_accuracy_threshold: Don't filter new locations by accuracy.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @callback: A #GAsyncReadyCallback to call when the results are ready.
  * @user_data: User data to pass to @callback.
@@ -901,20 +942,23 @@ gclue_simple_new_with_thresholds (const char         *desktop_id,
                                   GClueAccuracyLevel  accuracy_level,
                                   guint               time_threshold,
                                   guint               distance_threshold,
+                                  gboolean            disable_accuracy_threshold,
                                   GCancellable       *cancellable,
                                   GAsyncReadyCallback callback,
                                   gpointer            user_data)
 {
-        g_async_initable_new_async (GCLUE_TYPE_SIMPLE,
-                                    G_PRIORITY_DEFAULT,
-                                    cancellable,
-                                    callback,
-                                    user_data,
-                                    "desktop-id", desktop_id,
-                                    "accuracy-level", accuracy_level,
-                                    "time-threshold", time_threshold,
-                                    "distance-threshold", distance_threshold,
-                                    NULL);
+        g_async_initable_new_async
+                (GCLUE_TYPE_SIMPLE,
+                 G_PRIORITY_DEFAULT,
+                 cancellable,
+                 callback,
+                 user_data,
+                 "desktop-id", desktop_id,
+                 "accuracy-level", accuracy_level,
+                 "time-threshold", time_threshold,
+                 "distance-threshold", distance_threshold,
+                 "disable-accuracy-threshold", disable_accuracy_threshold,
+                 NULL);
 }
 
 /**
@@ -923,6 +967,7 @@ gclue_simple_new_with_thresholds (const char         *desktop_id,
  * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
  * @time_threshold: Time threshold in seconds, 0 for no limit.
  * @distance_threshold: Distance threshold in meters, 0 for no limit.
+ * @disable_accuracy_threshold: Don't filter new locations by accuracy.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @error: Return location for error or %NULL.
  *
@@ -936,6 +981,7 @@ gclue_simple_new_with_thresholds_sync (const char        *desktop_id,
                                        GClueAccuracyLevel accuracy_level,
                                        guint              time_threshold,
                                        guint              distance_threshold,
+                                       gboolean           disable_accuracy_threshold,
                                        GCancellable      *cancellable,
                                        GError           **error)
 {
@@ -953,6 +999,7 @@ gclue_simple_new_with_thresholds_sync (const char        *desktop_id,
                                           accuracy_level,
                                           time_threshold,
                                           distance_threshold,
+                                          disable_accuracy_threshold,
                                           cancellable,
                                           on_simple_ready,
                                           task);
