@@ -76,63 +76,128 @@ enum
 
 static GParamSpec *gParamSpecs[LAST_PROP];
 
-#define MAX_SPEED        500       /* Meters per second */
-#define MAX_LOCATION_AGE (30 * 60) /* Seconds. */
+/* A source class is defined by its minimum accuracy and has a minimum
+ * and maximum wait time required to accept a location from this class,
+ * when the previous accepted location was from the highest accuracy
+ * source class. */
+typedef struct {
+        gdouble min_accuracy;  /* Meters */
+        gint64  min_waittime;  /* Seconds */
+        gint64  max_waittime;  /* AKA timeout, Seconds */
+} SourceClass;
+
+const SourceClass source_classes[] = {
+        /* Both accuracy and min_waittime must be strictly increasing */
+        { 0,                    0,          0 }, /* GNSS */
+        { WIFI_MIN_ACCURACY,    3,         60 }, /* WiFi */
+        { WIFI_MAX_ACCURACY,   30,        600 }, /* 3G */
+        { 5000,               120,       1200 }, /* GeoIP */
+        { G_MAXDOUBLE, G_MAXINT64, G_MAXINT64 }, /* guard */
+};
+
+/* Match a location to a source class based on accuracy */
+static const SourceClass *
+get_source_class (GClueLocation *location)
+{
+        gdouble accuracy;
+        guint i, n_classes;
+
+        accuracy = gclue_location_get_accuracy (location);
+        n_classes = sizeof(source_classes) / sizeof(source_classes[0]);
+        for (i = 1; i < n_classes; i++) {
+                if (accuracy < source_classes[i].min_accuracy) {
+                        i--;
+                        break;
+                }
+        }
+
+        return &source_classes[i];
+}
+
+/* Determine if location belongs to a worse source class than reference and
+ * if so, return allowed_speed used as a speed gate for degraded locations. */
+gboolean
+location_is_degraded (GClueLocation *location,
+                      GClueLocation *reference,
+                      gdouble       *allowed_speed,
+                      gint64        *timeout)
+{
+        const SourceClass *loc_sc, *ref_sc;
+
+        loc_sc = get_source_class (location);
+        ref_sc = get_source_class (reference);
+
+        if (loc_sc->min_accuracy > ref_sc->min_accuracy) {
+                /* Return higher allowed speed => smaller wait time,
+                 * when degrading from low accuracy to even lower */
+                *allowed_speed = (loc_sc->min_accuracy + ref_sc->min_accuracy) /
+                                 (loc_sc->min_waittime - ref_sc->min_waittime);
+                *timeout = loc_sc->max_waittime;
+                return TRUE;
+        } else
+                return FALSE;
+
+}
+
+#define MAX_SPEED          MAX_COMPUTED_SPEED
+#define MAX_LOCATION_AGE   (30 * 60) /* Seconds. */
 
 static void
 set_location (GClueLocator  *locator,
-              GClueLocation *location)
+              GClueLocation *new_location)
 {
         GClueLocation *cur_location;
+        gint64 age, timeout;
+        gdouble cur_accuracy, new_accuracy;
+        gdouble dist, speed, allowed_speed;
 
         cur_location = gclue_location_source_get_location
                         (GCLUE_LOCATION_SOURCE (locator));
 
         g_debug ("New location available");
 
-        if (cur_location != NULL) {
-            guint64 cur_timestamp, new_timestamp;
-            double dist, speed;
+        if (cur_location == NULL)
+                goto accept;
 
-            cur_timestamp = gclue_location_get_timestamp (cur_location);
-            new_timestamp = gclue_location_get_timestamp (location);
-            if (new_timestamp < cur_timestamp) {
-                    g_debug ("New location older than current, ignoring.");
-                    return;
-            }
+        age = gclue_location_get_timestamp (new_location) -
+              gclue_location_get_timestamp (cur_location);
 
-            dist = gclue_location_get_distance_from (location, cur_location);
-            if (new_timestamp > cur_timestamp) {
-                guint64 age = new_timestamp - cur_timestamp;
+        cur_accuracy = gclue_location_get_accuracy (cur_location);
+        new_accuracy = gclue_location_get_accuracy (new_location);
 
-                if (age < MAX_LOCATION_AGE) {
-                    speed = dist / age;
-                } else {
-                    /* The previous location is too old?
-                     * Force the speed to be within the allowed range then.
-                     */
-                    speed = 0;
-                }
-            } else {
-                speed = G_MAXDOUBLE;
-            }
+        if ((age >= 0 && new_accuracy < cur_accuracy) ||
+            age > MAX_LOCATION_AGE)
+                goto accept;
 
-            if ((dist <= gclue_location_get_accuracy (location) ||
-                 speed > MAX_SPEED) &&
-                gclue_location_get_accuracy (location) >
-                gclue_location_get_accuracy (cur_location)) {
-                    /* We only take the new location if either the previous one
-                     * lies outside its accuracy circle and was reachable with
-                     * a reasonable speed, OR it is more or as accurate as
-                     * the previous one.
-                     */
-                    g_debug ("Ignoring less accurate new location");
-                    return;
-            }
+        if (age <= 0) {
+                g_debug ("Location not newer or more accurate, ignoring.");
+                return;
         }
 
+        dist = new_accuracy +
+               gclue_location_get_distance_from (new_location,
+                                                 cur_location);
+        speed = dist / age;
+
+        /* Detect change from a higher-resolution source to a
+         * lower-resolution source and apply a tighter speed gate */
+        if (location_is_degraded (new_location, cur_location,
+                                  &allowed_speed, &timeout)) {
+                if (speed > allowed_speed && age < timeout) {
+                        g_debug ("Location from degraded source, "
+                                 "ignoring for now");
+                        return;
+                }
+        }
+
+        if (speed > MAX_SPEED && new_accuracy > cur_accuracy) {
+                g_debug ("Location change too fast and inaccurate, ignoring");
+                return;
+        }
+
+accept:
         gclue_location_source_set_location (GCLUE_LOCATION_SOURCE (locator),
-                                            location);
+                                            new_location);
 }
 
 static gint

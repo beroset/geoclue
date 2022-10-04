@@ -39,6 +39,9 @@ G_BEGIN_DECLS
 #define GCLUE_LOCATION_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj),  GCLUE_TYPE_LOCATION, GClueLocationClass))
 
 #define INVALID_COORDINATE -G_MAXDOUBLE
+#define MAX_COMPUTED_SPEED 500  /* m/s */
+#define WIFI_MIN_ACCURACY  10   /* From Mozilla Ichnaea, meters */
+#define WIFI_MAX_ACCURACY  500  /* From Mozilla Ichnaea, meters */
 
 typedef struct _GClueLocation        GClueLocation;
 typedef struct _GClueLocationClass   GClueLocationClass;
@@ -185,5 +188,4 @@ gdouble gclue_location_get_heading
 double gclue_location_get_distance_from
                                   (GClueLocation *loca,
                                    GClueLocation *locb);
-
 #endif /* GCLUE_LOCATION_H */
