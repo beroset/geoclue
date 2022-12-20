@@ -30,10 +30,7 @@
   Fedora:
 
   ```shell
-  sudo dnf install ModemManager-devel
-  sudo dnf install avahi-devel
-  sudo dnf install avahi-glib-devel
-  sudo dnf install libnotify-devel
+  sudo dnf install ModemManager-devel avahi-devel avahi-glib-devel libnotify-devel
   ```
 
   Debian and Ubuntu:
