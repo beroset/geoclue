@@ -36,10 +36,7 @@
   Debian and Ubuntu:
 
   ```shell
-  sudo apt install modemmanager-dev
-  sudo apt install libavahi-client-dev
-  sudo apt install libavahi-glib-dev
-  sudo apt install libnotify-dev
+  sudo apt install modemmanager-dev libavahi-client-dev libavahi-glib-dev libnotify-dev
   ```
 
 - [Install meson](https://mesonbuild.com/Getting-meson.html).
