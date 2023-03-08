@@ -34,6 +34,9 @@ option('demo-agent',
 option('dbus-sys-dir',
        type: 'string',
        description: 'where D-BUS system.d directory is')
+option('systemd',
+       type: 'boolean', value: true,
+       description: 'Enable systemd support for the backend')
 option('systemd-system-unit-dir',
        type: 'string',
        description: 'Directory for systemd service files')
