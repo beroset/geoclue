@@ -48,6 +48,7 @@ struct _GClueConfigPrivate
         gboolean enable_wifi_source;
         gboolean enable_compass;
         gboolean enable_static_source;
+        gboolean enable_gpsd_source;
         char *wifi_submit_url;
         char *wifi_submit_nick;
         char *nmea_socket;
@@ -205,7 +206,7 @@ load_app_configs (GClueConfig *config)
 {
         const char *known_groups[] = { "agent", "wifi", "3g", "cdma",
                                        "modem-gps", "network-nmea", "compass",
-                                       "static-source", NULL };
+                                       "static-source", "gpsd", NULL };
         GClueConfigPrivate *priv = config->priv;
         gsize num_groups = 0, i;
         g_auto(GStrv) groups = NULL;
@@ -406,6 +407,13 @@ load_static_source_config (GClueConfig *config)
 }
 
 static void
+load_gpsd_config (GClueConfig *config)
+{
+        load_boolean_value (config, "gpsd", "enable",
+                            &config->priv->enable_gpsd_source);
+}
+
+static void
 load_config_file (GClueConfig *config, const char *path) {
         g_autoptr(GError) error = NULL;
 
@@ -429,6 +437,7 @@ load_config_file (GClueConfig *config, const char *path) {
         load_network_nmea_config (config);
         load_compass_config (config);
         load_static_source_config (config);
+        load_gpsd_config (config);
 }
 
 static void
@@ -531,6 +540,8 @@ gclue_config_print (GClueConfig *config)
                  enabled_disabled (priv->enable_static_source));
         g_debug ("Compass: %s",
                  enabled_disabled (priv->enable_compass));
+        g_debug ("GPSD source: %s",
+                 enabled_disabled (priv->enable_gpsd_source));
         g_debug ("Application configs:");
         for (node = priv->app_configs; node != NULL; node = node->next) {
                 app_config = (AppConfig *) node->data;
@@ -566,6 +577,7 @@ gclue_config_init (GClueConfig *config)
         priv->enable_wifi_source = TRUE;
         priv->enable_compass = TRUE;
         priv->enable_static_source = TRUE;
+        priv->enable_gpsd_source = TRUE;
 
         /* Default strings */
         priv->wifi_url = g_strdup (DEFAULT_WIFI_URL);
@@ -817,4 +829,10 @@ gboolean
 gclue_config_get_enable_static_source (GClueConfig *config)
 {
         return config->priv->enable_static_source;
+}
+
+gboolean
+gclue_config_get_enable_gpsd_source (GClueConfig *config)
+{
+        return config->priv->enable_gpsd_source;
 }

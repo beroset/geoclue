@@ -121,6 +121,12 @@ enable=true
 # sources in this file so they won't override the configured static location.
 enable=true
 
+# GPSD source configuration options
+[gpsd]
+
+# Enable GPSD source
+enable=true
+
 # Application configuration options
 #
 # NOTE: Having an entry here for an application with allowed=true means that
