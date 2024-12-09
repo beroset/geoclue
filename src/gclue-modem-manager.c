@@ -711,7 +711,8 @@ on_enable_agps_ready (GObject      *source,
         g_return_if_fail (GCLUE_IS_MODEM_MANAGER (source));
         manager = GCLUE_MODEM_MANAGER (source);
 
-        if (!enable_caps_finish (manager, result, &error)) {
+        if (!enable_caps_finish (manager, result, &error) && error &&
+            !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
                 g_warning ("Failed to enable assisted GPS: %s", error->message);
                 /* Clear AGPS caps so that subsequent calls to enable_caps do not fail */
                 manager->priv->caps &= ~(MM_MODEM_LOCATION_SOURCE_AGPS_MSB | MM_MODEM_LOCATION_SOURCE_AGPS_MSA);
