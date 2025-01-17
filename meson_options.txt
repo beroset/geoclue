@@ -31,6 +31,9 @@ option('static-source',
 option('compass',
        type: 'boolean', value: true,
        description: 'Enable setting heading from net.hadess.SensorProxy compass')
+option('gpsd-source',
+       type: 'boolean', value: true,
+       description: 'Enable GPSD source (requires GPSD dbus service)')
 option('enable-backend',
        type: 'boolean', value: true,
        description: 'Enable backend (the geoclue service)')
