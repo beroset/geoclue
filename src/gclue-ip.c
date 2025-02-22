@@ -29,6 +29,7 @@
 #include "gclue-config.h"
 #include "gclue-error.h"
 #include "gclue-mozilla.h"
+#include "gclue-location.h"
 
 /**
  * SECTION:gclue-ip
@@ -40,6 +41,7 @@
 
 struct _GClueIpPrivate {
         GCancellable *cancellable;
+        double accuracy;
 
         /* Ichnaea */
         GClueMozilla *mozilla;
@@ -72,9 +74,15 @@ ichnaea_parse_response (GClueWebSource *source,
                         const char     *content,
                         GError        **error)
 {
+        GClueIp *ip = GCLUE_IP (source);
+        GClueLocation *location;
         const char *description = gclue_web_source_get_query_data_description (source);
 
-        return gclue_mozilla_parse_response (content, description, error);
+        location = gclue_mozilla_parse_response (content, description, error);
+        if (ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN)
+                gclue_location_set_accuracy (location, ip->priv->accuracy);
+
+        return location;
 }
 
 /* GMaps method */
@@ -130,10 +138,12 @@ gmaps_parse_response (GClueWebSource *source,
         latitude = g_ascii_strtod (locstring + 7, &lat_end);
         longitude = g_ascii_strtod (lat_end + 3, &lon_end);
         zoom = g_ascii_strtoull (lon_end + 10, &zoom_end, 10);
-        accuracy = round_to_1fig (zoom >= 1 ? GMAPS_SCALE / (1 << (zoom - 1)) :
-                                              GMAPS_SCALE);
         g_debug ("Parsed GMaps values lat=%.8f, lon=%.8f, zoom=%lu",
                  latitude, longitude, zoom);
+        accuracy = ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN ?
+                ip->priv->accuracy :
+                round_to_1fig (zoom >= 1 ? GMAPS_SCALE / (1 << (zoom - 1)) :
+                                           GMAPS_SCALE);
         if (latitude <= -180.0 || latitude > 180.0 ||
             longitude > 90.0 || longitude < -90.0 ||
             accuracy > GMAPS_SCALE || accuracy < 1.0) {
@@ -172,6 +182,7 @@ reallyfreegeoip_parse_response (GClueWebSource *source,
                                 const char *response,
                                 GError    **error)
 {
+        GClueIp *ip = GCLUE_IP (source);
         g_autoptr(JsonParser) parser = NULL;
         JsonNode *node;
         JsonObject *object;
@@ -188,7 +199,9 @@ reallyfreegeoip_parse_response (GClueWebSource *source,
 
         latitude = json_object_get_double_member (object, "latitude");
         longitude = json_object_get_double_member (object, "longitude");
-        accuracy = REALLYFREEGEOIP_ACCURACY;
+        accuracy = ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN ?
+                        ip->priv->accuracy :
+                        REALLYFREEGEOIP_ACCURACY;
         g_debug ("Parsed reallyfreegeoip values lat=%.8f, lon=%.8f, default accuracy=%.0f",
                  latitude, longitude, accuracy);
         if (latitude <= -180.0 || latitude > 180.0 ||
@@ -283,24 +296,26 @@ gclue_ip_init (GClueIp *ip)
 {
         GClueWebSource *web_source = GCLUE_WEB_SOURCE (ip);
         GClueConfig *config = gclue_config_get_singleton ();
-        const char *method;
+        const char *method, *url;
 
         ip->priv = gclue_ip_get_instance_private (ip);
 
         ip->priv->cancellable = g_cancellable_new ();
+        ip->priv->accuracy = gclue_config_get_ip_accuracy (config);
 
         method = gclue_config_get_ip_method (config);
+        url = gclue_config_get_ip_url (config);
         if (g_strcmp0 (method, "ichnaea") == 0) {
                 ip->priv->mozilla = gclue_mozilla_get_singleton ();
                 gclue_web_source_set_locate_url
-                        (web_source, gclue_config_get_wifi_url (config));
+                        (web_source, url ? : gclue_config_get_wifi_url (config));
         } else if (g_strcmp0 (method, "gmaps") == 0) {
                 ip->priv->gregex = g_regex_new
                         ("center=[0-9\\.]*%2C[0-9\\.]*&amp;zoom=[0-9]*&amp;",
                          G_REGEX_DEFAULT, G_REGEX_MATCH_DEFAULT, NULL);
-                gclue_web_source_set_locate_url (web_source, GMAPS_URL);
+                gclue_web_source_set_locate_url (web_source, url ? : GMAPS_URL);
         } else if (g_strcmp0 (method, "reallyfreegeoip") == 0) {
-                gclue_web_source_set_locate_url (web_source, REALLYFREEGEOIP_URL);
+                gclue_web_source_set_locate_url (web_source, url ? : REALLYFREEGEOIP_URL);
         } else {
                 g_error ("Unknown IP method '%s'", method);
         }
