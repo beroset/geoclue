@@ -53,6 +53,8 @@ struct _GClueConfigPrivate
         char *wifi_submit_nick;
         char *nmea_socket;
         char *ip_method;
+        char *ip_url;
+        double ip_accuracy;
 
         GList *app_configs;
 };
@@ -418,6 +420,20 @@ load_ip_source_config (GClueConfig *config)
 
         load_string_value (config, "ip", "method", &priv->ip_method);
 
+        load_string_value (config, "ip", "url", &priv->ip_url);
+
+        if (g_key_file_has_key (priv->key_file, "ip", "accuracy", NULL)) {
+                g_autoptr(GError) error = NULL;
+                double value = g_key_file_get_double (priv->key_file,
+                                                      "ip", "accuracy",
+                                                      &error);
+                if (error == NULL) {
+                        priv->ip_accuracy = value;
+                } else {
+                        g_warning ("Failed to get config \"ip/accuracy\": %s",
+                                   error->message);
+                }
+        }
 }
 
 static void
@@ -549,6 +565,12 @@ gclue_config_print (GClueConfig *config)
                  enabled_disabled (priv->enable_ip_source));
         g_debug ("\tIP method: %s",
                  string_or_none (priv->ip_method));
+        g_debug ("\tIP URL: %s",
+                 string_present (priv->ip_url) ? priv->ip_url : "(method default)");
+        if (priv->ip_accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN)
+                g_debug ("\tIP accuracy: %g", priv->ip_accuracy);
+        else
+                g_debug ("\tIP accuracy: (method default)");
         g_debug ("Compass: %s",
                  enabled_disabled (priv->enable_compass));
         g_debug ("Application configs:");
@@ -588,10 +610,12 @@ gclue_config_init (GClueConfig *config)
         priv->enable_static_source = TRUE;
         priv->enable_ip_source = TRUE;
 
-        /* Default strings */
+        /* Default values */
         priv->wifi_url = g_strdup (DEFAULT_WIFI_URL);
         priv->wifi_submit_url = g_strdup (DEFAULT_WIFI_SUBMIT_URL);
         priv->wifi_submit_nick = g_strdup (DEFAULT_WIFI_SUBMIT_NICK);
+        priv->ip_url = NULL;
+        priv->ip_accuracy = GCLUE_LOCATION_ACCURACY_UNKNOWN;
 
         /* Load config file from default path, log all missing parameters */
         priv->key_file = g_key_file_new ();
@@ -858,4 +882,16 @@ const char *
 gclue_config_get_ip_method (GClueConfig *config)
 {
         return config->priv->ip_method;
+}
+
+const char *
+gclue_config_get_ip_url (GClueConfig *config)
+{
+        return config->priv->ip_url;
+}
+
+double
+gclue_config_get_ip_accuracy (GClueConfig *config)
+{
+        return config->priv->ip_accuracy;
 }
