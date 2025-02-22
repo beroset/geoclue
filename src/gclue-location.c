@@ -145,7 +145,7 @@ gclue_location_set_altitude (GClueLocation *loc,
         loc->priv->altitude = altitude;
 }
 
-static void
+void
 gclue_location_set_accuracy (GClueLocation *loc,
                              gdouble        accuracy)
 {
