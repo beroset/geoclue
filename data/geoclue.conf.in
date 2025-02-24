@@ -21,7 +21,16 @@ enable=true
 # Method (backend) to use for IP location. Currently implemented are:
 # 'ichnaea': Use the Ichnaea (MLS) API with the URL from the wifi source.
 # 'gmaps': Use the location determined by Google Maps.
+# 'reallyfreegeoip': reallyfreegeoip.org. Fixed accuracy, see accuracy option below.
 method=ichnaea
+
+# Optional overrides to per method defaults:
+#
+# Alternative server URL
+#url=https://example.com/v1/geolocate
+#
+# Override the accuracy value from method
+#accuracy=30000.0
 
 # Network NMEA source configuration options
 [network-nmea]
