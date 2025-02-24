@@ -89,8 +89,9 @@ gclue_mozilla_parse_response (const char *json,
                               GError    **error);
 SoupMessage *
 gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
-                                   GClueLocation   *location,
-                                   GError         **error);
+                                   const char    *url,
+                                   GClueLocation *location,
+                                   GError       **error);
 gboolean
 gclue_mozilla_parse_submit_response (const char *response_contents,
                                      gboolean status_code,

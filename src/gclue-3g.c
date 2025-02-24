@@ -299,6 +299,11 @@ gclue_3g_create_submit_query (GClueWebSource  *web,
                               GError         **error)
 {
         GClue3GPrivate *priv = GCLUE_3G (web)->priv;
+        const char *submit_url;
+        GClueConfig *config = gclue_config_get_singleton ();
+
+        if (!gclue_config_get_wifi_submit_data (config))
+                return NULL;
 
         if (!gclue_mozilla_has_tower (priv->mozilla)) {
                 g_set_error_literal (error,
@@ -308,7 +313,9 @@ gclue_3g_create_submit_query (GClueWebSource  *web,
                 return NULL; /* Not initialized yet */
         }
 
+        submit_url = gclue_web_source_get_submit_url (web);
         return gclue_mozilla_create_submit_query (priv->mozilla,
+                                                  submit_url,
                                                   location,
                                                   error);
 }

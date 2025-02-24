@@ -404,8 +404,9 @@ gclue_mozilla_get_submit_url (GClueMozilla *mozilla)
 
 SoupMessage *
 gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
-                                   GClueLocation   *location,
-                                   GError         **error)
+                                   const char    *url,
+                                   GClueLocation *location,
+                                   GError       **error)
 {
         SoupMessage *ret = NULL;
         SoupMessageHeaders *request_headers;
@@ -414,7 +415,7 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
         JsonNode *root_node;
         char *data;
         g_autoptr(GList) bss_list = NULL;
-        const char *url, *nick, *radiotype;
+        const char *nick, *radiotype;
         gsize data_len;
         GList *iter;
         gdouble lat, lon, accuracy, altitude, speed;
@@ -435,7 +436,6 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
         }
 
 
-        url = gclue_mozilla_get_submit_url (mozilla);
         if (url == NULL)
                 goto out;
         config = gclue_config_get_singleton ();

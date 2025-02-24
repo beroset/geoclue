@@ -1160,7 +1160,12 @@ gclue_wifi_create_submit_query (GClueWebSource  *source,
                                 GError         **error)
 {
         GClueWifi *wifi = GCLUE_WIFI (source);
-        SoupMessage * msg;
+        SoupMessage *msg;
+        const char *submit_url;
+        GClueConfig *config = gclue_config_get_singleton ();
+
+        if (!gclue_config_get_wifi_submit_data (config))
+                return NULL;
 
         if (wifi->priv->interface == NULL) {
                 g_set_error_literal (error,
@@ -1179,7 +1184,9 @@ gclue_wifi_create_submit_query (GClueWebSource  *source,
                 return NULL;
         }
 
+        submit_url = gclue_web_source_get_submit_url (source);
         msg = gclue_mozilla_create_submit_query (wifi->priv->mozilla,
+                                                 submit_url,
                                                  location,
                                                  error);
         return msg;
