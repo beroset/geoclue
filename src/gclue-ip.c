@@ -56,6 +56,9 @@ G_DEFINE_TYPE_WITH_CODE (GClueIp,
 
 /* Ichnaea method */
 
+/* BeaconDB is used as backup, if URL is not set in ip or wifi config */
+#define BEACONDB_URL "https://api.beacondb.net/v1/geolocate"
+
 static SoupMessage *
 ichnaea_create_query (GClueWebSource *source,
                       const char    **query_data_description,
@@ -296,7 +299,7 @@ gclue_ip_init (GClueIp *ip)
 {
         GClueWebSource *web_source = GCLUE_WEB_SOURCE (ip);
         GClueConfig *config = gclue_config_get_singleton ();
-        const char *method, *url;
+        const char *method, *ip_url;
 
         ip->priv = gclue_ip_get_instance_private (ip);
 
@@ -304,18 +307,20 @@ gclue_ip_init (GClueIp *ip)
         ip->priv->accuracy = gclue_config_get_ip_accuracy (config);
 
         method = gclue_config_get_ip_method (config);
-        url = gclue_config_get_ip_url (config);
+        ip_url = gclue_config_get_ip_url (config);
         if (g_strcmp0 (method, "ichnaea") == 0) {
+                const char *wifi_url = gclue_config_get_wifi_url (config);
+
+                gclue_web_source_set_locate_url (web_source,
+                                                 ip_url ? : (wifi_url ? : BEACONDB_URL));
                 ip->priv->mozilla = gclue_mozilla_get_singleton ();
-                gclue_web_source_set_locate_url
-                        (web_source, url ? : gclue_config_get_wifi_url (config));
         } else if (g_strcmp0 (method, "gmaps") == 0) {
                 ip->priv->gregex = g_regex_new
                         ("center=[0-9\\.]*%2C[0-9\\.]*&amp;zoom=[0-9]*&amp;",
                          G_REGEX_DEFAULT, G_REGEX_MATCH_DEFAULT, NULL);
-                gclue_web_source_set_locate_url (web_source, url ? : GMAPS_URL);
+                gclue_web_source_set_locate_url (web_source, ip_url ? : GMAPS_URL);
         } else if (g_strcmp0 (method, "reallyfreegeoip") == 0) {
-                gclue_web_source_set_locate_url (web_source, url ? : REALLYFREEGEOIP_URL);
+                gclue_web_source_set_locate_url (web_source, ip_url ? : REALLYFREEGEOIP_URL);
         } else {
                 g_error ("Unknown IP method '%s'", method);
         }
