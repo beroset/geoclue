@@ -25,6 +25,7 @@
 #include <string.h>
 #include "gclue-3g.h"
 #include "gclue-3g-tower.h"
+#include "gclue-config.h"
 #include "gclue-modem-manager.h"
 #include "gclue-location.h"
 #include "gclue-mozilla.h"
@@ -193,6 +194,7 @@ gclue_3g_init (GClue3G *source)
 {
         GClue3GPrivate *priv;
         GClueWebSource *web_source = GCLUE_WEB_SOURCE (source);
+        GClueConfig *config = gclue_config_get_singleton ();
 
         source->priv = gclue_3g_get_instance_private (source);
         priv = source->priv;
@@ -201,9 +203,9 @@ gclue_3g_init (GClue3G *source)
 
         priv->mozilla = gclue_mozilla_get_singleton ();
         gclue_web_source_set_locate_url (web_source,
-                                         gclue_mozilla_get_locate_url (priv->mozilla));
+                                         gclue_config_get_wifi_url (config));
         gclue_web_source_set_submit_url (web_source,
-                                         gclue_mozilla_get_submit_url (priv->mozilla));
+                                         gclue_config_get_wifi_submit_url (config));
 
         priv->modem = gclue_modem_manager_get_singleton ();
         priv->threeg_notify_id =

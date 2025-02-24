@@ -291,7 +291,7 @@ gclue_ip_init (GClueIp *ip)
         if (g_strcmp0 (method, "ichnaea") == 0) {
                 ip->priv->mozilla = gclue_mozilla_get_singleton ();
                 gclue_web_source_set_locate_url
-                        (web_source, gclue_mozilla_get_locate_url (ip->priv->mozilla));
+                        (web_source, gclue_config_get_wifi_url (config));
         } else if (g_strcmp0 (method, "gmaps") == 0) {
                 ip->priv->gregex = g_regex_new
                         ("center=[0-9\\.]*%2C[0-9\\.]*&amp;zoom=[0-9]*&amp;",
