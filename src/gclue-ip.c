@@ -82,6 +82,7 @@ ichnaea_parse_response (GClueWebSource *source,
         const char *description = gclue_web_source_get_query_data_description (source);
 
         location = gclue_mozilla_parse_response (content, description, error);
+        gclue_location_set_description (location, "GeoIP (ichnaea)");
         if (ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN)
                 gclue_location_set_accuracy (location, ip->priv->accuracy);
 
@@ -102,7 +103,7 @@ gmaps_create_query (GClueWebSource *source,
 
         query = soup_message_new ("GET", GMAPS_URL);
         if (query_data_description) {
-                *query_data_description = "GMaps IP";
+                *query_data_description = "GeoIP (gmaps)";
         }
 
         return g_steal_pointer (&query);
@@ -174,7 +175,7 @@ reallyfreegeoip_create_query (GClueWebSource *source,
 
         query = soup_message_new ("GET", REALLYFREEGEOIP_URL);
         if (query_data_description) {
-                *query_data_description = "reallyfreegeoip IP";
+                *query_data_description = "GeoIP (reallyfreegeoip)";
         }
 
         return g_steal_pointer (&query);
