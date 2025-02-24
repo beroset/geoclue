@@ -95,8 +95,12 @@ void gclue_web_source_set_submit_source (GClueWebSource      *source,
                                          GClueLocationSource *submit_source);
 void gclue_web_source_set_locate_url    (GClueWebSource      *source,
                                          const char          *url);
+const char *gclue_web_source_get_locate_url
+                                        (GClueWebSource      *source);
 void gclue_web_source_set_submit_url    (GClueWebSource      *source,
                                          const char          *url);
+const char *gclue_web_source_get_submit_url
+                                        (GClueWebSource      *source);
 const char *gclue_web_source_get_query_data_description
                                         (GClueWebSource      *source);
 

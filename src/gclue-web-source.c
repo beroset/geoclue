@@ -696,11 +696,23 @@ gclue_web_source_set_submit_source (GClueWebSource      *web,
         on_submit_source_location_notify (G_OBJECT (submit_source), NULL, web);
 }
 
+const char *
+gclue_web_source_get_locate_url (GClueWebSource      *source)
+{
+        return source->priv->locate_url;
+}
+
 void
 gclue_web_source_set_locate_url (GClueWebSource *source,
                                  const char     *url)
 {
         source->priv->locate_url = url;
+}
+
+const char *
+gclue_web_source_get_submit_url (GClueWebSource      *source)
+{
+        return source->priv->submit_url;
 }
 
 void
