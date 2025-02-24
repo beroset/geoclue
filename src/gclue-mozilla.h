@@ -78,6 +78,7 @@ gclue_mozilla_get_tower (GClueMozilla *mozilla);
 
 SoupMessage *
 gclue_mozilla_create_query (GClueMozilla  *mozilla,
+                            const char *url,
                             gboolean skip_tower,
                             gboolean skip_bss,
                             const char **query_data_description,

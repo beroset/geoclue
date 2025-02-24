@@ -176,6 +176,7 @@ towertec_to_radiotype (GClueTowerTec tec,
 
 SoupMessage *
 gclue_mozilla_create_query (GClueMozilla  *mozilla,
+                            const char *url,
                             gboolean skip_tower,
                             gboolean skip_bss,
                             const char **query_data_description,
@@ -189,7 +190,7 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
         JsonNode *root_node;
         char *data;
         gsize data_len;
-        const char *uri, *radiotype;
+        const char *radiotype;
         guint n_non_ignored_bsss;
         GList *iter;
         gint64 mcc, mnc;
@@ -295,11 +296,10 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
         g_object_unref (builder);
         g_object_unref (generator);
 
-        uri = gclue_mozilla_get_locate_url (mozilla);
-        ret = soup_message_new ("POST", uri);
+        ret = soup_message_new ("POST", url);
         body = g_bytes_new_take (data, data_len);
         soup_message_set_request_body_from_bytes (ret, "application/json", body);
-        g_debug ("Sending following request to '%s':\n%s", uri, data);
+        g_debug ("Sending following request to '%s':\n%s", url, data);
 
         if (query_data_description) {
                 if (has_tower && has_bss) {

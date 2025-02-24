@@ -273,6 +273,7 @@ gclue_3g_create_query (GClueWebSource *web,
         GClue3G *g3g = GCLUE_3G (web);
         GClue3GPrivate *priv = g3g->priv;
         gboolean skip_bss;
+        const char *url;
 
         if (!gclue_mozilla_has_tower (priv->mozilla)) {
                 g_set_error_literal (error,
@@ -287,7 +288,8 @@ gclue_3g_create_query (GClueWebSource *web,
                 g_debug ("Will skip BSSs in query due to our accuracy level");
         }
 
-        return gclue_mozilla_create_query (priv->mozilla, FALSE, skip_bss,
+        url = gclue_web_source_get_locate_url (web);
+        return gclue_mozilla_create_query (priv->mozilla, url, FALSE, skip_bss,
                                            query_data_description, error);
 }
 

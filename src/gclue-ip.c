@@ -60,8 +60,10 @@ ichnaea_create_query (GClueWebSource *source,
                       GError        **error)
 {
         GClueIp *ip = GCLUE_IP (source);
+        const char *url;
 
-        return gclue_mozilla_create_query (ip->priv->mozilla, TRUE, TRUE,
+        url = gclue_web_source_get_locate_url (source);
+        return gclue_mozilla_create_query (ip->priv->mozilla, url, TRUE, TRUE,
                                            query_data_description, error);
 }
 

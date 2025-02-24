@@ -1128,6 +1128,7 @@ gclue_wifi_create_query (GClueWebSource *source,
 {
         GClueWifi *wifi = GCLUE_WIFI (source);
         gboolean skip_tower;
+        const char *url;
 
         if (wifi->priv->interface == NULL) {
                 goto create_query;
@@ -1148,7 +1149,8 @@ create_query:
                 g_debug ("Will skip 3GPP tower in query due to our accuracy level");
         }
 
-        return gclue_mozilla_create_query (wifi->priv->mozilla, skip_tower, FALSE,
+        url = gclue_web_source_get_locate_url (source);
+        return gclue_mozilla_create_query (wifi->priv->mozilla, url, skip_tower, FALSE,
                                            query_data_description, error);
 }
 
