@@ -99,9 +99,6 @@ gclue_mozilla_parse_submit_response (const char *response_contents,
 gboolean
 gclue_mozilla_should_ignore_bss (WPABSS *bss);
 
-const char *gclue_mozilla_get_locate_url (GClueMozilla *mozilla);
-const char *gclue_mozilla_get_submit_url (GClueMozilla *mozilla);
-
 G_END_DECLS
 
 #endif /* GCLUE_MOZILLA_H */

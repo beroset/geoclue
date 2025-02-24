@@ -120,14 +120,6 @@ get_bssid_from_bss (WPABSS *bss, char *bssid)
         return TRUE;
 }
 
-const char *
-gclue_mozilla_get_locate_url (GClueMozilla *mozilla)
-{
-        GClueConfig *config = gclue_config_get_singleton ();
-
-        return gclue_config_get_wifi_url (config);
-}
-
 static gboolean
 operator_code_to_mcc_mnc (const gchar *opc,
                           gint64      *mcc_p,
@@ -389,17 +381,6 @@ gclue_mozilla_parse_submit_response (const char *response_contents,
                                      GError    **error)
 {
         return status_code != SOUP_STATUS_OK && status_code != SOUP_STATUS_NO_CONTENT;
-}
-
-const char *
-gclue_mozilla_get_submit_url (GClueMozilla *mozilla)
-{
-        GClueConfig *config = gclue_config_get_singleton ();
-
-        if (gclue_config_get_wifi_submit_data (config))
-                return gclue_config_get_wifi_submit_url (config);
-        else
-                return NULL;
 }
 
 SoupMessage *
