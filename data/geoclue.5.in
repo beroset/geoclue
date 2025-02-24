@@ -51,7 +51,23 @@ Method (backend) to use for IP location. Currently implemented are:
 "ichnaea": Use the Ichnaea API with the URL from the wifi source.
 .br
 "gmaps": Use the location determined by Google Maps.
-"reallyfreegeoip": Use the location from reallyfreegeoip.org.
+"reallyfreegeoip": reallyfreegeoip.org. This API does not return accuracy, so we
+use a constant value. See the accuracy option below.
+.br
+.IP
+The following options do not need to be set, but can be provided if you want to
+override the method defaults:
+.br
+.IP
+.B \fBurl=https://example.com/v1/geolocate
+.br
+Alternative URL to the GeoIP service implemented by the selected method.
+.br
+.IP
+.B \fBaccuracy=30000.0
+.br
+Override the accuracy received from the GeoIP server (or hardcoded into the
+method) with this value.
 .br
 .IP \fB[network-nmea]
 .br
