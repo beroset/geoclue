@@ -44,6 +44,7 @@ struct _GClueConfigPrivate
 
         char *wifi_url;
         gboolean wifi_submit;
+        gboolean enable_global;
         gboolean enable_nmea_source;
         gboolean enable_3g_source;
         gboolean enable_cdma_source;
@@ -339,6 +340,8 @@ load_enable_source (GClueConfig *config,
 static void
 load_global_config (GClueConfig *config)
 {
+        load_boolean_value(config, "global", "enable",
+                &config->priv->enable_global);
         load_string_list_value (config, "global", "sources",
                 &config->priv->sources,
                 &config->priv->num_sources);
@@ -522,6 +525,8 @@ gclue_config_print (GClueConfig *config)
         gsize i;
 
         g_debug ("GeoClue configuration:");
+        g_debug ("Status: %s",
+                 enabled_disabled (priv->enable_global));
         if (priv->num_sources > 0) {
                 g_debug ("Sources:");
                 for (i = 0; i < priv->num_sources; i++)
@@ -614,6 +619,7 @@ gclue_config_init (GClueConfig *config)
         config->priv = priv;
 
         /* Sources should be enabled by default */
+        priv->enable_global = TRUE;
         priv->enable_nmea_source = TRUE;
         priv->enable_3g_source = TRUE;
         priv->enable_cdma_source = TRUE;
@@ -836,6 +842,9 @@ gclue_config_set_wifi_submit_data (GClueConfig *config,
 gboolean
 gclue_config_get_enable_wifi_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "wifi"))
                 return FALSE;
 
@@ -845,6 +854,9 @@ gclue_config_get_enable_wifi_source (GClueConfig *config)
 gboolean
 gclue_config_get_enable_3g_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "3g"))
                 return FALSE;
 
@@ -854,6 +866,9 @@ gclue_config_get_enable_3g_source (GClueConfig *config)
 gboolean
 gclue_config_get_enable_modem_gps_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "modem-gps"))
                 return FALSE;
 
@@ -863,6 +878,9 @@ gclue_config_get_enable_modem_gps_source (GClueConfig *config)
 gboolean
 gclue_config_get_enable_cdma_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "cdma"))
                 return FALSE;
 
@@ -872,6 +890,9 @@ gclue_config_get_enable_cdma_source (GClueConfig *config)
 gboolean
 gclue_config_get_enable_nmea_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "network-nmea"))
                 return FALSE;
 
@@ -889,6 +910,9 @@ gclue_config_set_nmea_socket (GClueConfig *config,
 gboolean
 gclue_config_get_enable_compass (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "compass"))
                 return FALSE;
 
@@ -898,6 +922,9 @@ gclue_config_get_enable_compass (GClueConfig *config)
 gboolean
 gclue_config_get_enable_static_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "static-source"))
                 return FALSE;
 
@@ -907,6 +934,9 @@ gclue_config_get_enable_static_source (GClueConfig *config)
 gboolean
 gclue_config_get_enable_ip_source (GClueConfig *config)
 {
+        if (!config->priv->enable_global)
+                return FALSE;
+
         if (!gclue_config_is_source_enabled (config, "ip"))
                 return FALSE;
 

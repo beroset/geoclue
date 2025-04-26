@@ -27,6 +27,9 @@ to any further config file can overwrite this default.
 .SH GLOBAL CONFIGURATION OPTIONS
 .B \fI[global]
 is used to begin the global configuration.
+.IP \fBenable=true|false
+.br
+Turn on or turn off geolocation.
 .IP \fBsources
 .br
 List of all enabled sources, separated by a ';'. Keep it empty to use all

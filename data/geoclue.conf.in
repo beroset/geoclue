@@ -8,6 +8,9 @@
 # Global configuration options
 [global]
 
+# Turn on or turn off geolocation.
+enable=true
+
 # List of all enabled sources, separated by a ';'. Keep it empty to use all
 # available location sources. Available sources: network-nmea, 3g, cdma, modem-gps,
 # wifi, compass, static-source, and ip.
