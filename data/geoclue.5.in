@@ -24,6 +24,14 @@ around, copy and comment out the appropriate line(s) before changing them.
 Missing 'enable' key for a particular source in the main configuration file
 causes that source to be enabled by default. Adding 'enable' key setting
 to any further config file can overwrite this default.
+.SH GLOBAL CONFIGURATION OPTIONS
+.B \fI[global]
+is used to begin the global configuration.
+.IP \fBsources
+.br
+List of all enabled sources, separated by a ';'. Keep it empty to use all
+available location sources. Available sources: network-nmea, 3g, cdma, modem-gps,
+wifi, compass, static-source, and ip.
 .SH AGENT CONFIGURATION OPTIONS
 .B \fI[agent]
 is used to begin the agent configuration.
