@@ -346,11 +346,14 @@ load_wifi_config (GClueConfig *config)
                             &priv->enable_wifi_source);
 
         load_string_value (config, "wifi", "url", &priv->wifi_url);
+        if (priv->wifi_url && priv->wifi_url[0] == '\0')
+                g_clear_pointer (&priv->wifi_url, g_free);
 
         load_boolean_value (config, "wifi", "submit-data", &priv->wifi_submit);
 
-        load_string_value (config, "wifi", "submission-url",
-                           &priv->wifi_submit_url);
+        load_string_value (config, "wifi", "submission-url", &priv->wifi_submit_url);
+        if (priv->wifi_submit_url && priv->wifi_submit_url[0] == '\0')
+                g_clear_pointer (&priv->wifi_submit_url, g_free);
 
         if (load_string_value (config, "wifi", "submission-nick",
                                &wifi_submit_nick)) {
