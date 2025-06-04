@@ -416,9 +416,8 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
                 goto out;
         }
 
+        g_assert (url != NULL);
 
-        if (url == NULL)
-                goto out;
         config = gclue_config_get_singleton ();
         nick = gclue_config_get_wifi_submit_nick (config);
 
