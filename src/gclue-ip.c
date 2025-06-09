@@ -143,7 +143,7 @@ gmaps_parse_response (GClueWebSource *source,
         latitude = g_ascii_strtod (locstring + 7, &lat_end);
         longitude = g_ascii_strtod (lat_end + 3, &lon_end);
         zoom = g_ascii_strtoull (lon_end + 10, &zoom_end, 10);
-        g_debug ("Parsed GMaps values lat=%.8f, lon=%.8f, zoom=%lu",
+        g_debug ("Parsed GMaps values lat=%.8f, lon=%.8f, zoom=%" G_GUINT64_FORMAT,
                  latitude, longitude, zoom);
         accuracy = ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN ?
                 ip->priv->accuracy :

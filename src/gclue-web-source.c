@@ -160,7 +160,8 @@ refresh_callback (SoupSession  *session,
         uri = soup_message_get_uri (query);
         str = g_uri_to_string (uri);
         short_contents = g_strndup (contents, 256);
-        g_debug ("Got a response of %ld bytes from '%s' starting with:\n%s", strlen(contents), str, short_contents);
+        g_debug ("Got a response of %" G_GSIZE_FORMAT " bytes from '%s' starting with:\n%s",
+                 strlen(contents), str, short_contents);
         location = GCLUE_WEB_SOURCE_GET_CLASS (web)->parse_response (web,
                                                                      contents,
                                                                      &local_error);
