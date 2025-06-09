@@ -100,8 +100,9 @@ gmaps_create_query (GClueWebSource *source,
                     GError        **error)
 {
         g_autoptr(SoupMessage) query = NULL;
+        const char *url = gclue_web_source_get_locate_url (source);
 
-        query = soup_message_new ("GET", GMAPS_URL);
+        query = soup_message_new ("GET", url);
         if (query_data_description) {
                 *query_data_description = "GeoIP (gmaps)";
         }
@@ -172,8 +173,9 @@ reallyfreegeoip_create_query (GClueWebSource *source,
                               GError        **error)
 {
         g_autoptr(SoupMessage) query = NULL;
+        const char *url = gclue_web_source_get_locate_url (source);
 
-        query = soup_message_new ("GET", REALLYFREEGEOIP_URL);
+        query = soup_message_new ("GET", url);
         if (query_data_description) {
                 *query_data_description = "GeoIP (reallyfreegeoip)";
         }
