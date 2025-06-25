@@ -210,8 +210,8 @@ reallyfreegeoip_parse_response (GClueWebSource *source,
                         REALLYFREEGEOIP_ACCURACY;
         g_debug ("Parsed reallyfreegeoip values lat=%.8f, lon=%.8f, default accuracy=%.0f",
                  latitude, longitude, accuracy);
-        if (latitude <= -180.0 || latitude > 180.0 ||
-            longitude > 90.0 || longitude < -90.0) {
+        if (latitude < -90.0 || latitude > 90.0 ||
+            longitude <= -180.0 || longitude > 180.0) {
                 g_warning ("reallyfreegeoip coordinates are invalid: lat=%.8f, lon=%.8f",
                            latitude, longitude);
                 return NULL;
