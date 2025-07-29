@@ -603,7 +603,7 @@ submit_query_callback (SoupSession  *session,
 
         body = soup_session_send_and_read_finish (session, result, &local_error);
         if (!body) {
-                g_warning ("Failed to submit location data to '%s': %s",
+                g_warning ("Failed to submit location data to '%s' (no body): %s",
                            uri_str, local_error->message);
                 return;
         }
