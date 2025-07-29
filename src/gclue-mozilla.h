@@ -93,9 +93,9 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
                                    GClueLocation *location,
                                    GError       **error);
 gboolean
-gclue_mozilla_parse_submit_response (const char *response_contents,
-                                     gboolean status_code,
-                                     GError         **error);
+gclue_mozilla_parse_submit_response (const char  *response_contents,
+                                     gint         status_code,
+                                     GError     **error);
 gboolean
 gclue_mozilla_should_ignore_bss (WPABSS *bss);
 

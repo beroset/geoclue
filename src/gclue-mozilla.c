@@ -377,7 +377,7 @@ gclue_mozilla_parse_response (const char *json,
 
 gboolean
 gclue_mozilla_parse_submit_response (const char *response_contents,
-                                     gboolean status_code,
+                                     gint        status_code,
                                      GError    **error)
 {
         return status_code != SOUP_STATUS_OK && status_code != SOUP_STATUS_NO_CONTENT;

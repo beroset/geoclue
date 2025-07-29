@@ -201,7 +201,7 @@ gclue_wifi_parse_response (GClueWebSource *source,
 static gboolean
 gclue_wifi_parse_submit_response (GClueWebSource *source,
                                   const char     *content,
-                                  gboolean        status_code,
+                                  gint            status_code,
                                   GError        **error)
 {
         return gclue_mozilla_parse_submit_response (content, status_code, error);

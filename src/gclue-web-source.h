@@ -82,7 +82,7 @@ struct _GClueWebSourceClass {
         gboolean          (*parse_submit_response)
                                                  (GClueWebSource *source,
                                                   const char     *content,
-                                                  gboolean        status_code,
+                                                  gint            status_code,
                                                   GError        **error);
         GClueAccuracyLevel (*get_available_accuracy_level)
                                                  (GClueWebSource *source,
