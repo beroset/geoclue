@@ -106,6 +106,11 @@ gclue_wps_ichnaea_create_query (GClueWps  *self,
                 json_builder_set_member_name (builder, "radioType");
                 json_builder_add_string_value (builder, radiotype);
 
+                if (tower->signal_strength_valid) {
+                        json_builder_set_member_name (builder, "signalStrength");
+                        json_builder_add_int_value (builder, tower->signal_strength);
+                }
+
                 json_builder_end_object (builder);
 
                 json_builder_end_array (builder);
@@ -384,6 +389,11 @@ gclue_wps_ichnaea_create_submit_query (GClueWps      *self,
                 json_builder_add_int_value (builder, mnc);
                 json_builder_set_member_name (builder, "locationAreaCode");
                 json_builder_add_int_value (builder, tower->lac);
+
+                if (tower->signal_strength_valid) {
+                        json_builder_set_member_name (builder, "signalStrength");
+                        json_builder_add_int_value (builder, tower->signal_strength);
+                }
 
                 json_builder_end_object (builder);
 

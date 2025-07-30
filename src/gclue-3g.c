@@ -80,19 +80,41 @@ gclue_3g_get_available_accuracy_level (GClueWebSource *web,
                                        gboolean available);
 
 static void
+on_3g_signals_enabled (GObject      *source_object,
+                       GAsyncResult *result,
+                       gpointer      user_data)
+{
+        g_autoptr(GError) error = NULL;
+
+        if (!gclue_modem_enable_3g_signals_finish (GCLUE_MODEM (source_object),
+                                                   result, &error)) {
+                if (error && !g_error_matches (error, G_IO_ERROR,
+                                               G_IO_ERROR_CANCELLED)) {
+                        g_warning ("Failed to enable 3GPP signals: %s", error->message);
+                }
+        }
+}
+
+static void
 on_3g_enabled (GObject      *source_object,
                GAsyncResult *result,
                gpointer      user_data)
 {
+        GClue3G *source = GCLUE_3G (user_data);
+        GClue3GPrivate *priv = source->priv;
         g_autoptr(GError) error = NULL;
 
         if (!gclue_modem_enable_3g_finish (GCLUE_MODEM (source_object),
-                                           result,
-                                           &error)) {
+                                           result, &error)) {
                 if (error && !g_error_matches (error, G_IO_ERROR,
                                                G_IO_ERROR_CANCELLED)) {
                         g_warning ("Failed to enable 3GPP: %s", error->message);
                 }
+        } else {
+                gclue_modem_enable_3g_signals (priv->modem,
+                                               priv->cancellable,
+                                               on_3g_signals_enabled,
+                                               source);
         }
 }
 
@@ -380,6 +402,8 @@ on_fix_3g (GClueModem   *modem,
            gulong        lac,
            gulong        cell_id,
            GClueTowerTec tec,
+           gdouble       signal_strength,
+           gint          signal_strength_valid,
            gpointer    user_data)
 {
         GClue3G *g3g = GCLUE_3G (user_data);
@@ -396,6 +420,8 @@ on_fix_3g (GClueModem   *modem,
                 tower.lac = lac;
                 tower.cell_id = cell_id;
                 tower.tec = tec;
+                tower.signal_strength_valid = signal_strength_valid;
+                tower.signal_strength = signal_strength;
                 set_location_3gpp_timeout (g3g);
                 gclue_wps_set_tower (priv->wps, &tower);
         } else {
