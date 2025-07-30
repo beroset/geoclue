@@ -19,86 +19,29 @@
  * Authors: Zeeshan Ali (Khattak) <zeeshanak@gnome.org>
  */
 
-#ifndef GCLUE_MOZILLA_H
-#define GCLUE_MOZILLA_H
+#ifndef GCLUE_WPS_MOZILLA_H
+#define GCLUE_WPS_MOZILLA_H
 
 #include <glib.h>
-#include <libsoup/soup.h>
-#include "wpa_supplicant-interface.h"
-#include "gclue-location.h"
-#include "gclue-3g-tower.h"
+#include "gclue-wps.h"
 
 G_BEGIN_DECLS
 
-#define GCLUE_TYPE_MOZILLA            (gclue_mozilla_get_type())
-#define GCLUE_MOZILLA(obj)            (G_TYPE_CHECK_INSTANCE_CAST ((obj), GCLUE_TYPE_MOZILLA, GClueMozilla))
-#define GCLUE_MOZILLA_CONST(obj)      (G_TYPE_CHECK_INSTANCE_CAST ((obj), GCLUE_TYPE_MOZILLA, GClueMozilla const))
-#define GCLUE_MOZILLA_CLASS(klass)    (G_TYPE_CHECK_CLASS_CAST ((klass),  GCLUE_TYPE_MOZILLA, GClueMozillaClass))
-#define GCLUE_IS_MOZILLA(obj)         (G_TYPE_CHECK_INSTANCE_TYPE ((obj), GCLUE_TYPE_MOZILLA))
-#define GCLUE_IS_MOZILLA_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((klass),  GCLUE_TYPE_MOZILLA))
-#define GCLUE_MOZILLA_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj),  GCLUE_TYPE_MOZILLA, GClueMozillaClass))
+#define GCLUE_TYPE_WPS_MOZILLA             (gclue_wps_mozilla_get_type())
 
-typedef struct _GClueMozilla        GClueMozilla;
-typedef struct _GClueMozillaClass   GClueMozillaClass;
-typedef struct _GClueMozillaPrivate GClueMozillaPrivate;
+G_DECLARE_FINAL_TYPE (GClueWpsMozilla, gclue_wps_mozilla, GCLUE, WPS_MOZILLA, GClueWps)
 
-struct _GClueMozilla
-{
-        GObject parent;
+GClueWps       *gclue_wps_mozilla_get_singleton (void);
 
-        /*< private >*/
-        GClueMozillaPrivate *priv;
-};
+SoupMessage    *gclue_wps_mozilla_create_query (GClueWps *self, const char *url,
+                                                gboolean skip_tower, gboolean skip_bss,
+                                                const char **query_data_description,
+                                                GError **error);
 
-struct _GClueMozillaClass
-{
-        GObjectClass parent_class;
-};
-
-struct GClueWifi;
-typedef struct _GClueWifi GClueWifi;
-
-GType gclue_mozilla_get_type (void) G_GNUC_CONST;
-
-GClueMozilla *gclue_mozilla_get_singleton (void);
-
-void gclue_mozilla_set_wifi (GClueMozilla *mozilla,
-                             GClueWifi *wifi);
-gboolean
-gclue_mozilla_test_set_wifi (GClueMozilla *mozilla,
-                             GClueWifi *old, GClueWifi *new);
-void gclue_mozilla_set_bss_dirty (GClueMozilla *mozilla);
-
-void gclue_mozilla_set_tower (GClueMozilla *mozilla,
-                              const GClue3GTower *tower);
-gboolean
-gclue_mozilla_has_tower (GClueMozilla *mozilla);
-GClue3GTower *
-gclue_mozilla_get_tower (GClueMozilla *mozilla);
-
-SoupMessage *
-gclue_mozilla_create_query (GClueMozilla  *mozilla,
-                            const char *url,
-                            gboolean skip_tower,
-                            gboolean skip_bss,
-                            const char **query_data_description,
-                            GError      **error);
-GClueLocation *
-gclue_mozilla_parse_response (const char *json,
-                              const char *location_description,
-                              GError    **error);
-SoupMessage *
-gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
-                                   const char    *url,
-                                   GClueLocation *location,
-                                   GError       **error);
-gboolean
-gclue_mozilla_parse_submit_response (const char  *response_contents,
-                                     gint         status_code,
-                                     GError     **error);
-gboolean
-gclue_mozilla_should_ignore_bss (WPABSS *bss);
+GClueLocation  *gclue_wps_mozilla_parse_response (GClueWps *self, const char *json,
+                                                  const char *location_description,
+                                                  GError **error);
 
 G_END_DECLS
 
-#endif /* GCLUE_MOZILLA_H */
+#endif /* GCLUE_WPS_MOZILLA_H */

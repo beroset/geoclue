@@ -27,8 +27,8 @@
 #include "gclue-3g-tower.h"
 #include "gclue-config.h"
 #include "gclue-modem-manager.h"
+#include "gclue-wps.h"
 #include "gclue-location.h"
-#include "gclue-mozilla.h"
 #include "gclue-wifi.h"
 
 /**
@@ -49,7 +49,7 @@
 static unsigned int gclue_3g_running;
 
 struct _GClue3GPrivate {
-        GClueMozilla *mozilla;
+        GClueWps *wps;
         GClueModem *modem;
 
         GCancellable *cancellable;
@@ -136,8 +136,10 @@ gclue_3g_parse_response (GClueWebSource *source,
 {
         const char *location_description =
                 gclue_web_source_get_query_data_description (source);
+        GClue3G *g3g = GCLUE_3G (source);
 
-        return gclue_mozilla_parse_response (content, location_description, error);
+        return gclue_wps_parse_response (g3g->priv->wps, content,
+                                         location_description, error);
 }
 
 static gboolean
@@ -146,7 +148,10 @@ gclue_3g_parse_submit_response (GClueWebSource *source,
                                 gint            status_code,
                                 GError        **error)
 {
-        return gclue_mozilla_parse_submit_response (content, status_code, error);
+        GClue3G *g3g = GCLUE_3G (source);
+
+        return gclue_wps_parse_submit_response (g3g->priv->wps, content,
+                                                status_code, error);
 }
 
 static void
@@ -166,7 +171,7 @@ gclue_3g_finalize (GObject *g3g)
         cancel_location_3gpp_timeout (source);
 
         g_clear_object (&priv->modem);
-        g_clear_object (&priv->mozilla);
+        g_clear_object (&priv->wps);
         g_clear_object (&priv->cancellable);
 }
 
@@ -201,7 +206,7 @@ gclue_3g_init (GClue3G *source)
 
         priv->cancellable = g_cancellable_new ();
 
-        priv->mozilla = gclue_mozilla_get_singleton ();
+        priv->wps = gclue_wps_get_singleton ();
         gclue_web_source_set_locate_url (web_source,
                                          gclue_config_get_wifi_url (config));
         gclue_web_source_set_submit_url (web_source,
@@ -275,7 +280,7 @@ gclue_3g_create_query (GClueWebSource *web,
         gboolean skip_bss;
         const char *url;
 
-        if (!gclue_mozilla_has_tower (priv->mozilla)) {
+        if (!gclue_wps_has_tower (priv->wps)) {
                 g_set_error_literal (error,
                                      G_IO_ERROR,
                                      G_IO_ERROR_NOT_INITIALIZED,
@@ -289,8 +294,8 @@ gclue_3g_create_query (GClueWebSource *web,
         }
 
         url = gclue_web_source_get_locate_url (web);
-        return gclue_mozilla_create_query (priv->mozilla, url, FALSE, skip_bss,
-                                           query_data_description, error);
+        return gclue_wps_create_query (priv->wps, url, FALSE, skip_bss,
+                                       query_data_description, error);
 }
 
 static SoupMessage *
@@ -305,7 +310,7 @@ gclue_3g_create_submit_query (GClueWebSource  *web,
         if (!gclue_config_get_wifi_submit_data (config))
                 return NULL;
 
-        if (!gclue_mozilla_has_tower (priv->mozilla)) {
+        if (!gclue_wps_has_tower (priv->wps)) {
                 g_set_error_literal (error,
                                      G_IO_ERROR,
                                      G_IO_ERROR_NOT_INITIALIZED,
@@ -314,10 +319,8 @@ gclue_3g_create_submit_query (GClueWebSource  *web,
         }
 
         submit_url = gclue_web_source_get_submit_url (web);
-        return gclue_mozilla_create_submit_query (priv->mozilla,
-                                                  submit_url,
-                                                  location,
-                                                  error);
+        return gclue_wps_create_submit_query (priv->wps, submit_url,
+                                              location, error);
 }
 
 static GClueAccuracyLevel
@@ -342,7 +345,7 @@ on_location_3gpp_timeout (gpointer user_data)
         GClue3G *g3g = GCLUE_3G (user_data);
         GClue3GPrivate *priv = g3g->priv;
 
-        if (!gclue_mozilla_has_tower (priv->mozilla)) {
+        if (!gclue_wps_has_tower (priv->wps)) {
                 g_debug ("3GPP location timeout, but no tower");
                 priv->location_3gpp_timeout_id = 0;
                 return G_SOURCE_REMOVE;
@@ -389,10 +392,10 @@ on_fix_3g (GClueModem   *modem,
                 tower.cell_id = cell_id;
                 tower.tec = tec;
                 set_location_3gpp_timeout (g3g);
-                gclue_mozilla_set_tower (priv->mozilla, &tower);
+                gclue_wps_set_tower (priv->wps, &tower);
         } else {
                 cancel_location_3gpp_timeout (g3g);
-                gclue_mozilla_set_tower (priv->mozilla, NULL);
+                gclue_wps_set_tower (priv->wps, NULL);
         }
 
         gclue_web_source_refresh (GCLUE_WEB_SOURCE (user_data));
@@ -472,7 +475,7 @@ gclue_3g_stop (GClueLocationSource *source)
                                    error->message);
                 }
 
-        gclue_mozilla_set_tower (priv->mozilla, NULL);
+        gclue_wps_set_tower (priv->wps, NULL);
 
         return base_result;
 }

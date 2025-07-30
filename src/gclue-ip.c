@@ -44,7 +44,7 @@ struct _GClueIpPrivate {
         double accuracy;
 
         /* Ichnaea */
-        GClueMozilla *mozilla;
+        GClueWps *mozilla;
         /* GMaps */
         GRegex *gregex;
 };
@@ -68,8 +68,9 @@ ichnaea_create_query (GClueWebSource *source,
         const char *url;
 
         url = gclue_web_source_get_locate_url (source);
-        return gclue_mozilla_create_query (ip->priv->mozilla, url, TRUE, TRUE,
-                                           query_data_description, error);
+        return gclue_wps_mozilla_create_query (GCLUE_WPS (ip->priv->mozilla),
+                                               url, TRUE, TRUE,
+                                               query_data_description, error);
 }
 
 static GClueLocation *
@@ -81,7 +82,8 @@ ichnaea_parse_response (GClueWebSource *source,
         GClueLocation *location;
         const char *description = gclue_web_source_get_query_data_description (source);
 
-        location = gclue_mozilla_parse_response (content, description, error);
+        location = gclue_wps_mozilla_parse_response (GCLUE_WPS (ip->priv->mozilla),
+                                                     content, description, error);
         if (location) {
                 gclue_location_set_description (location, "GeoIP (ichnaea)");
                 if (ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN)
@@ -318,7 +320,7 @@ gclue_ip_init (GClueIp *ip)
 
                 gclue_web_source_set_locate_url (web_source,
                                                  ip_url ? : (wifi_url ? : BEACONDB_URL));
-                ip->priv->mozilla = gclue_mozilla_get_singleton ();
+                ip->priv->mozilla = gclue_wps_mozilla_get_singleton ();
         } else if (g_strcmp0 (method, "gmaps") == 0) {
                 ip->priv->gregex = g_regex_new
                         ("center=[0-9\\.]*%2C[0-9\\.]*&amp;zoom=[0-9]*&amp;",

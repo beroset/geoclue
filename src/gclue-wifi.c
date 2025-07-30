@@ -22,11 +22,13 @@
 #include <stdlib.h>
 #include <glib.h>
 #include <string.h>
+#include <wpa_supplicant-interface.h>
+
 #include "gclue-wifi.h"
 #include "gclue-3g.h"
 #include "gclue-config.h"
 #include "gclue-error.h"
-#include "gclue-mozilla.h"
+#include "gclue-wps.h"
 
 #define WIFI_SCAN_TIMEOUT_HIGH_ACCURACY 10
 /* Since this is only used for city-level accuracy, 5 minutes between each
@@ -38,10 +40,6 @@
  * In dBm units.
  */
 #define WIFI_SCAN_BSS_NOISE_LEVEL -90
-
-#define BSSID_LEN 6
-#define BSSID_STR_LEN 17
-#define MAX_SSID_LEN 32
 
 /* Drop entries from the cache when they are more than 48 hours old. If we are
  * polling at high accuracy for that entire period, that gives a maximum cache
@@ -135,7 +133,7 @@ static void location_cache_value_free (gpointer data)
 
 struct _GClueWifiPrivate {
         GCancellable *intf_cancellable, *bss_cancellable;
-        GClueMozilla *mozilla;
+        GClueWps *wps;
         WPASupplicant *supplicant;
         WPAInterface *interface;
         GHashTable *bss_proxies;
@@ -192,10 +190,12 @@ gclue_wifi_parse_response (GClueWebSource *source,
                            const char     *content,
                            GError        **error)
 {
+        GClueWifi *wifi = GCLUE_WIFI (source);
         const char *location_description =
                 gclue_web_source_get_query_data_description (source);
 
-        return gclue_mozilla_parse_response (content, location_description, error);
+        return gclue_wps_parse_response (wifi->priv->wps, content,
+                                         location_description, error);
 }
 
 static gboolean
@@ -204,7 +204,9 @@ gclue_wifi_parse_submit_response (GClueWebSource *source,
                                   gint            status_code,
                                   GError        **error)
 {
-        return gclue_mozilla_parse_submit_response (content, status_code, error);
+        GClueWifi *wifi = GCLUE_WIFI (source);
+        return gclue_wps_parse_submit_response (wifi->priv->wps, content,
+                                                status_code, error);
 }
 
 static void
@@ -224,7 +226,7 @@ gclue_wifi_finalize (GObject *gwifi)
         g_clear_pointer (&wifi->priv->bss_proxies, g_hash_table_unref);
         g_clear_pointer (&wifi->priv->ignored_bss_proxies, g_hash_table_unref);
         g_clear_pointer (&wifi->priv->location_cache, g_hash_table_unref);
-        g_clear_object (&wifi->priv->mozilla);
+        g_clear_object (&wifi->priv->wps);
         g_clear_object (&wifi->priv->intf_cancellable);
 }
 
@@ -383,7 +385,7 @@ on_bss_proxy_ready (GObject      *source_object,
 
         wifi = GCLUE_WIFI (user_data);
 
-        if (gclue_mozilla_should_ignore_bss (bss)) {
+        if (gclue_wps_should_ignore_bss (bss)) {
                 g_object_unref (bss);
 
                 return;
@@ -543,12 +545,12 @@ on_scan_wait_done (gpointer wifi)
         priv = GCLUE_WIFI(wifi)->priv;
 
         /* We have the latest scan result */
-        gclue_mozilla_set_wifi (priv->mozilla, wifi);
+        gclue_wps_set_wifi (priv->wps, wifi);
 
         if (priv->bss_list_changed) {
                 priv->bss_list_changed = FALSE;
                 g_debug ("WiFi BSS list changed, refreshing location…");
-                gclue_mozilla_set_bss_dirty (priv->mozilla);
+                gclue_wps_set_bss_submitted (priv->wps, FALSE);
                 gclue_web_source_refresh (GCLUE_WEB_SOURCE (wifi));
         }
         priv->scan_wait_id = 0;
@@ -877,7 +879,7 @@ gclue_wifi_stop (GClueLocationSource *source)
         disconnect_bss_signals (GCLUE_WIFI (source));
         disconnect_cache_prune_timeout (GCLUE_WIFI (source));
 
-        if (gclue_mozilla_test_set_wifi (priv->mozilla, wifi, NULL)) {
+        if (gclue_wps_test_set_wifi (priv->wps, wifi, NULL)) {
                 g_debug ("Removed us as the WiFi source on stop");
         }
 
@@ -980,7 +982,7 @@ on_interface_removed (WPASupplicant *supplicant,
         disconnect_bss_signals (wifi);
         g_clear_object (&wifi->priv->interface);
 
-        if (gclue_mozilla_test_set_wifi (priv->mozilla, wifi, NULL)) {
+        if (gclue_wps_test_set_wifi (priv->wps, wifi, NULL)) {
                 g_debug ("Removed interface was the WiFi source");
         }
 
@@ -996,7 +998,9 @@ gclue_wifi_init (GClueWifi *wifi)
         wifi->priv = gclue_wifi_get_instance_private (wifi);
 
         wifi->priv->intf_cancellable = g_cancellable_new ();
-        wifi->priv->mozilla = gclue_mozilla_get_singleton ();
+
+        wifi->priv->wps = gclue_wps_get_singleton ();
+
         gclue_web_source_set_locate_url (web_source,
                                          gclue_config_get_wifi_url (config));
         gclue_web_source_set_submit_url (web_source,
@@ -1150,8 +1154,8 @@ create_query:
         }
 
         url = gclue_web_source_get_locate_url (source);
-        return gclue_mozilla_create_query (wifi->priv->mozilla, url, skip_tower, FALSE,
-                                           query_data_description, error);
+        return gclue_wps_create_query (wifi->priv->wps, url, skip_tower, FALSE,
+                                       query_data_description, error);
 }
 
 static SoupMessage *
@@ -1185,10 +1189,8 @@ gclue_wifi_create_submit_query (GClueWebSource  *source,
         }
 
         submit_url = gclue_web_source_get_submit_url (source);
-        msg = gclue_mozilla_create_submit_query (wifi->priv->mozilla,
-                                                 submit_url,
-                                                 location,
-                                                 error);
+        msg = gclue_wps_create_submit_query (wifi->priv->wps, submit_url,
+                                             location, error);
         return msg;
 }
 
@@ -1234,18 +1236,18 @@ variant_hash (gconstpointer key)
 static void location_cache_key_fill_tower (GClueWifi *wifi, GClue3GTower *tower)
 {
         GClueWifiPrivate *priv = wifi->priv;
-        GClue3GTower *moztower;
+        GClue3GTower *wps_tower;
 
         memset (tower, 0, sizeof (*tower));
         tower->tec = GCLUE_TOWER_TEC_NO_FIX;
 
-        moztower = gclue_mozilla_get_tower (priv->mozilla);
-        if (!moztower || wifi_should_skip_tower (wifi)) {
+        wps_tower = gclue_wps_get_tower (priv->wps);
+        if (!wps_tower || wifi_should_skip_tower (wifi)) {
                 return;
         }
 
-        g_assert (moztower->tec != GCLUE_TOWER_TEC_NO_FIX);
-        *tower = *moztower;
+        g_assert (wps_tower->tec != GCLUE_TOWER_TEC_NO_FIX);
+        *tower = *wps_tower;
 }
 
 static void location_cache_key_add_tower (GClueWifi *wifi, GVariantBuilder *builder)
