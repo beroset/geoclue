@@ -82,9 +82,11 @@ ichnaea_parse_response (GClueWebSource *source,
         const char *description = gclue_web_source_get_query_data_description (source);
 
         location = gclue_mozilla_parse_response (content, description, error);
-        gclue_location_set_description (location, "GeoIP (ichnaea)");
-        if (ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN)
-                gclue_location_set_accuracy (location, ip->priv->accuracy);
+        if (location) {
+                gclue_location_set_description (location, "GeoIP (ichnaea)");
+                if (ip->priv->accuracy > GCLUE_LOCATION_ACCURACY_UNKNOWN)
+                        gclue_location_set_accuracy (location, ip->priv->accuracy);
+        }
 
         return location;
 }

@@ -363,6 +363,14 @@ gclue_mozilla_parse_response (const char *json,
                 }
         }
 
+        if (!json_object_has_member (object, "location")) {
+                g_set_error_literal (error,
+                                     G_IO_ERROR,
+                                     G_IO_ERROR_FAILED,
+                                     "No location object received");
+                return NULL;
+        }
+
         loc_object = json_object_get_object_member (object, "location");
         latitude = json_object_get_double_member (loc_object, "lat");
         longitude = json_object_get_double_member (loc_object, "lng");
