@@ -500,23 +500,28 @@ enabled_disabled (gboolean value)
         return (value ? "enabled" : "disabled");
 }
 
-static char *
-redact_api_key (char *url)
+static gchar *
+redact_api_key (gchar *url)
 {
-        char *match;
+        gchar *match;
+        const gchar *keys[] = {
+                "key=",
+        };
 
         if (!string_present (url))
                 return NULL;
 
-        match = g_strrstr (url, "key=");
-        if (match && match > url && (*(match - 1) == '?' || *(match - 1) == '&')
-            && *(match + 4) != '\0') {
-                GString *s = g_string_new (url);
-                g_string_replace (s, match + 4, "<redacted>", 1);
-                return g_string_free (s, FALSE);
-        } else {
-                return g_strdup (url);
+        for (int i = 0; i < G_N_ELEMENTS(keys); i++) {
+                const gchar *key = keys[i];
+                match = g_strrstr (url, key);
+                if (match && match > url && (*(match - 1) == '?' || *(match - 1) == '&')
+                    && *(match + strlen(key)) != '\0') {
+                        GString *s = g_string_new (url);
+                        g_string_replace (s, match + strlen(key), "<redacted>", 1);
+                        return g_string_free (s, FALSE);
+                }
         }
+        return g_strdup (url);
 }
 
 static void
