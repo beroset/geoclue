@@ -380,7 +380,7 @@ gclue_mozilla_parse_submit_response (const char *response_contents,
                                      gint        status_code,
                                      GError    **error)
 {
-        return status_code == SOUP_STATUS_OK || status_code == SOUP_STATUS_NO_CONTENT;
+        return status_code == SOUP_STATUS_OK;
 }
 
 SoupMessage *
