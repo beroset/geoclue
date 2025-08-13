@@ -62,19 +62,23 @@ if get_option('enable-backend')
                    configuration: conf,
                    install_dir: dbus_service_dir)
 
-    systemd_unit_dir = get_option('systemd-system-unit-dir')
-    if systemd_unit_dir == ''
-        dep = dependency('systemd', required: false)
-        if dep.found()
-            systemd_unit_dir = dep.get_variable(pkgconfig: 'systemdsystemunitdir')
-        endif
+    if get_option('systemd-system-unit-dir') != '' and not get_option('systemd')
+        error('Passed systemd unit direcotry but systemd feature is disabled')
     endif
 
-    if systemd_unit_dir != ''
-        configure_file(output: 'geoclue.service',
-                       input: 'geoclue.service.in',
-                       configuration: conf,
-                       install_dir: systemd_unit_dir)
+    if get_option('systemd')
+        systemd_unit_dir = get_option('systemd-system-unit-dir')
+        if systemd_unit_dir == ''
+            dep = dependency('systemd', required: true)
+            systemd_unit_dir = dep.get_variable(pkgconfig: 'systemdsystemunitdir')
+        endif
+
+        if systemd_unit_dir != ''
+            configure_file(output: 'geoclue.service',
+                        input: 'geoclue.service.in',
+                        configuration: conf,
+                        install_dir: systemd_unit_dir)
+        endif
     endif
 
     if get_option('modem-gps-source')

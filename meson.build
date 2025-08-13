@@ -57,6 +57,11 @@ endif
 
 subdir('public-api')
 subdir('interface')
+
+if get_option('systemd') and not get_option('enable-backend')
+    error('systemd support enabled but enable-backend is disabled')
+endif
+
 if get_option('enable-backend')
     subdir('src')
 endif
