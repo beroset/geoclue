@@ -24,7 +24,7 @@ enable=true
 # 'reallyfreegeoip': reallyfreegeoip.org. Fixed accuracy, see accuracy option below.
 method=ichnaea
 
-# Optional overrides to per method defaults:
+# Optional overrides to method defaults:
 #
 # Alternative server URL
 #url=https://example.com/v1/geolocate
@@ -38,7 +38,7 @@ method=ichnaea
 # Fetch location from NMEA sources on local network?
 enable=true
 
-# use aa nmea unix socket as the data source
+# Use an NMEA unix socket as the data source
 # nmea-socket=/var/run/gps-share.sock
 
 # 3G source configuration options
@@ -56,15 +56,13 @@ enable=true
 # Modem GPS source configuration options
 [modem-gps]
 
-# Enable Modem-GPS source
+# Enable Modem GPS source
 enable=true
 
 # WiFi source configuration options
 [wifi]
 
 # Enable WiFi source
-# If this source and the static source below are both disabled a GeoIP-only
-# source will be used instead.
 enable=@default_wifi_enable@
 
 # URL to a WiFi geolocation service compatible with the Ichnaea API
@@ -112,12 +110,11 @@ enable=@default_wifi_enable@
 # If set to true, geoclue will automatically submit network data
 # each time it gets a GPS lock.
 #
-# Currently, only Modem-GPS or Network NMEA sources are supported as providers
+# Currently, only Modem GPS or Network NMEA sources are supported as providers
 # of a location to submit (one at a time).
-# If Modem-GPS source is enabled above it will be the exclusive provider
+# If Modem GPS source is enabled above it will be the exclusive provider
 # (regardless whether the system is actually equipped with such modem),
 # otherwise Network NMEA source will be considered.
-#
 submit-data=false
 
 # URL to submit data to a WiFi geolocation service with an Ichnaea compatible API
