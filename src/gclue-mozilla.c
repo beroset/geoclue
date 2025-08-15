@@ -80,15 +80,7 @@ gclue_wps_mozilla_create_query (GClueWps  *self,
          * BSS list as MLS will only do a geoip lookup anyway.
          * See https://ichnaea.readthedocs.io/en/latest/api/geolocate.html#field-definition
          */
-        n_non_ignored_bsss = 0;
-        for (iter = bss_list; iter != NULL; iter = iter->next) {
-                WPABSS *bss = WPA_BSS (iter->data);
-
-                if (gclue_wps_should_ignore_bss (bss))
-                        continue;
-
-                n_non_ignored_bsss++;
-        }
+        n_non_ignored_bsss = gclue_wps_get_non_ignored_bss_number (bss_list);
 
         if (!skip_tower &&
             gclue_wps_towertec_to_radiotype (self, &radiotype) &&

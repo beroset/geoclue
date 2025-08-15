@@ -95,6 +95,7 @@ GClueWps       *gclue_wps_get_singleton (void);
 gboolean        gclue_wps_should_ignore_bss (WPABSS *bss);
 gboolean        gclue_wps_get_bssid_from_bss (WPABSS *bss, char *bssid);
 guint           gclue_wps_get_ssid_from_bss (WPABSS *bss, char *ssid);
+guint           gclue_wps_get_non_ignored_bss_number (GList *bss_list);
 gboolean        gclue_wps_parse_server_error (JsonObject *object, GError **error);
 
 G_END_DECLS

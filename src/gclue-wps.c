@@ -129,6 +129,23 @@ gclue_wps_should_ignore_bss (WPABSS *bss)
         return FALSE;
 }
 
+guint
+gclue_wps_get_non_ignored_bss_number (GList *bss_list)
+{
+        GList *iter;
+        guint n_non_ignored_bsss = 0;
+
+        for (iter = bss_list; iter != NULL; iter = iter->next) {
+                WPABSS *bss = WPA_BSS (iter->data);
+
+                if (gclue_wps_should_ignore_bss (bss))
+                        continue;
+
+                n_non_ignored_bsss++;
+        }
+        return n_non_ignored_bsss;
+}
+
 gboolean
 gclue_wps_tower_identical (const GClue3GTower *t1,
                            const GClue3GTower *t2)
