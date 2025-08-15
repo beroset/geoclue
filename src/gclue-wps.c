@@ -18,6 +18,7 @@
 
 #include "gclue-wps.h"
 #include "gclue-wps-ichnaea.h"
+#include "gclue-wps-yandex.h"
 
 typedef struct _GClueWpsPrivate GClueWpsPrivate;
 
@@ -525,6 +526,7 @@ gclue_wps_get_singleton (const char *method)
 {
         GClueWpsProvider providers[] = {
                 {       "ichnaea",      gclue_wps_ichnaea_get_singleton         },
+                {       "yandex",       gclue_wps_yandex_get_singleton          },
         };
 
         for (int i=0; i < G_N_ELEMENTS(providers); i++) {

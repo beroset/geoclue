@@ -513,6 +513,7 @@ redact_api_key (gchar *url)
         gchar *match;
         const gchar *keys[] = {
                 "key=",
+                "apikey=",
         };
 
         if (!string_present (url))
