@@ -307,6 +307,11 @@ gclue_3g_create_submit_query (GClueWebSource  *web,
         const char *submit_url;
         GClueConfig *config = gclue_config_get_singleton ();
 
+        if (!gclue_wps_supports_submit (priv->wps)) {
+                g_warning ("WPS service doesn't support submit queries");
+                return NULL;
+        }
+
         if (!gclue_config_get_wifi_submit_data (config))
                 return NULL;
 

@@ -1168,6 +1168,11 @@ gclue_wifi_create_submit_query (GClueWebSource  *source,
         const char *submit_url;
         GClueConfig *config = gclue_config_get_singleton ();
 
+        if (!gclue_wps_supports_submit (wifi->priv->wps)) {
+                g_warning ("WPS service doesn't support submit queries");
+                return NULL;
+        }
+
         if (!gclue_config_get_wifi_submit_data (config))
                 return NULL;
 

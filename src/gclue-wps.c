@@ -481,6 +481,16 @@ gclue_wps_towertec_to_radiotype (GClueWps *self,
 }
 
 gboolean
+gclue_wps_supports_submit (GClueWps *self)
+{
+        GClueWpsPrivate *priv;
+
+        g_return_val_if_fail (GCLUE_IS_WPS (self), FALSE);
+        priv = gclue_wps_get_instance_private (self);
+        return !!(priv->cb.create_submit_query);
+}
+
+gboolean
 gclue_wps_parse_server_error (JsonObject *object, GError **error)
 {
         JsonObject *error_obj;

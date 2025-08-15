@@ -65,6 +65,7 @@ void            gclue_wps_set_callbacks (GClueWps *self,
                                          gclue_wps_create_query_cb create_query,
                                          gclue_wps_parse_response_cb parse_response,
                                          gclue_wps_create_submit_query_cb create_submit_query);
+gboolean        gclue_wps_supports_submit (GClueWps *self);
 
 void            gclue_wps_set_wifi (GClueWps *self, GClueWifi *wifi);
 GClueWifi      *gclue_wps_get_wifi (GClueWps *self);
