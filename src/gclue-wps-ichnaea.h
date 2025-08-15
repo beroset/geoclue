@@ -19,29 +19,29 @@
  * Authors: Zeeshan Ali (Khattak) <zeeshanak@gnome.org>
  */
 
-#ifndef GCLUE_WPS_MOZILLA_H
-#define GCLUE_WPS_MOZILLA_H
+#ifndef GCLUE_WPS_ICHNAEA_H
+#define GCLUE_WPS_ICHNAEA_H
 
 #include <glib.h>
 #include "gclue-wps.h"
 
 G_BEGIN_DECLS
 
-#define GCLUE_TYPE_WPS_MOZILLA             (gclue_wps_mozilla_get_type())
+#define GCLUE_TYPE_WPS_ICHNAEA             (gclue_wps_ichnaea_get_type())
 
-G_DECLARE_FINAL_TYPE (GClueWpsMozilla, gclue_wps_mozilla, GCLUE, WPS_MOZILLA, GClueWps)
+G_DECLARE_FINAL_TYPE (GClueWpsIchnaea, gclue_wps_ichnaea, GCLUE, WPS_ICHNAEA, GClueWps)
 
-GClueWps       *gclue_wps_mozilla_get_singleton (void);
+GClueWps       *gclue_wps_ichnaea_get_singleton (void);
 
-SoupMessage    *gclue_wps_mozilla_create_query (GClueWps *self, const char *url,
+SoupMessage    *gclue_wps_ichnaea_create_query (GClueWps *self, const char *url,
                                                 gboolean skip_tower, gboolean skip_bss,
                                                 const char **query_data_description,
                                                 GError **error);
 
-GClueLocation  *gclue_wps_mozilla_parse_response (GClueWps *self, const char *json,
+GClueLocation  *gclue_wps_ichnaea_parse_response (GClueWps *self, const char *json,
                                                   const char *location_description,
                                                   GError **error);
 
 G_END_DECLS
 
-#endif /* GCLUE_WPS_MOZILLA_H */
+#endif /* GCLUE_WPS_ICHNAEA_H */

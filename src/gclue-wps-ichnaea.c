@@ -21,30 +21,30 @@
 
 #include <glib.h>
 #include <json-glib/json-glib.h>
-#include "gclue-mozilla.h"
+#include "gclue-wps-ichnaea.h"
 #include "gclue-config.h"
 #include "gclue-wifi.h"
 
 /**
- * SECTION:gclue-mozilla
+ * SECTION:gclue-ichnaea
  * @short_description: Helpers to create queries for and parse response of,
- * Mozilla Location Service.
+ * Ichnaea-compatible service.
  *
  * Contains API to get the geolocation based on IP address, nearby WiFi networks
  * and 3GPP cell tower info. It uses
- * <ulink url="https://wiki.mozilla.org/CloudServices/Location">Mozilla Location
- * Service</ulink> to achieve that. The URL is kept in our configuration file so
- * its easy to switch to Google's API.
+ * <ulink url="https://ichnaea.readthedocs.io/en/latest/api/geolocate.html">Ichnaea protocol</ulink>
+ * to achieve that. The URL is kept in our configuration file so its easy
+ * to switch to Google's API.
  **/
 
-struct _GClueWpsMozilla
+struct _GClueWpsIchnaea
 {
         GObject parent_class;
 };
-G_DEFINE_TYPE (GClueWpsMozilla, gclue_wps_mozilla, GCLUE_TYPE_WPS)
+G_DEFINE_TYPE (GClueWpsIchnaea, gclue_wps_ichnaea, GCLUE_TYPE_WPS)
 
 SoupMessage *
-gclue_wps_mozilla_create_query (GClueWps  *self,
+gclue_wps_ichnaea_create_query (GClueWps  *self,
                             const char *url,
                             gboolean skip_tower,
                             gboolean skip_bss,
@@ -182,7 +182,7 @@ gclue_wps_mozilla_create_query (GClueWps  *self,
 }
 
 GClueLocation *
-gclue_wps_mozilla_parse_response (GClueWps   *self,
+gclue_wps_ichnaea_parse_response (GClueWps   *self,
                                   const char *json,
                                   const char *location_description,
                                   GError    **error)
@@ -237,7 +237,7 @@ gclue_wps_mozilla_parse_response (GClueWps   *self,
 }
 
 static SoupMessage *
-gclue_wps_mozilla_create_submit_query (GClueWps      *self,
+gclue_wps_ichnaea_create_submit_query (GClueWps      *self,
                                        const char    *url,
                                        GClueLocation *location,
                                        GError       **error)
@@ -420,38 +420,38 @@ out:
 }
 
 static void
-gclue_wps_mozilla_finalize (GObject *object)
+gclue_wps_ichnaea_finalize (GObject *object)
 {
-        G_OBJECT_CLASS (gclue_wps_mozilla_parent_class)->finalize (object);
+        G_OBJECT_CLASS (gclue_wps_ichnaea_parent_class)->finalize (object);
 }
 
 static void
-gclue_wps_mozilla_init (GClueWpsMozilla *self)
+gclue_wps_ichnaea_init (GClueWpsIchnaea *self)
 {
         gclue_wps_set_callbacks (GCLUE_WPS (self),
-                                 gclue_wps_mozilla_create_query,
-                                 gclue_wps_mozilla_parse_response,
-                                 gclue_wps_mozilla_create_submit_query);
+                                 gclue_wps_ichnaea_create_query,
+                                 gclue_wps_ichnaea_parse_response,
+                                 gclue_wps_ichnaea_create_submit_query);
 }
 
 static void
-gclue_wps_mozilla_class_init (GClueWpsMozillaClass *klass)
+gclue_wps_ichnaea_class_init (GClueWpsIchnaeaClass *klass)
 {
         GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-        object_class->finalize = gclue_wps_mozilla_finalize;
+        object_class->finalize = gclue_wps_ichnaea_finalize;
 }
 
 GClueWps *
-gclue_wps_mozilla_get_singleton (void)
+gclue_wps_ichnaea_get_singleton (void)
 {
-        static GClueWpsMozilla *mozilla = NULL;
+        static GClueWpsIchnaea *ichnaea = NULL;
 
-        if (!mozilla) {
-                mozilla = g_object_new (GCLUE_TYPE_WPS_MOZILLA, NULL);
-                g_object_add_weak_pointer (G_OBJECT (mozilla), (gpointer) &mozilla);
+        if (!ichnaea) {
+                ichnaea = g_object_new (GCLUE_TYPE_WPS_ICHNAEA, NULL);
+                g_object_add_weak_pointer (G_OBJECT (ichnaea), (gpointer) &ichnaea);
         } else
-                g_object_ref (mozilla);
+                g_object_ref (ichnaea);
 
-        return GCLUE_WPS (mozilla);
+        return GCLUE_WPS (ichnaea);
 }

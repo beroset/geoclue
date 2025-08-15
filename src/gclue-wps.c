@@ -17,7 +17,7 @@
  */
 
 #include "gclue-wps.h"
-#include "gclue-mozilla.h"
+#include "gclue-wps-ichnaea.h"
 
 typedef struct _GClueWpsPrivate GClueWpsPrivate;
 
@@ -504,5 +504,5 @@ gclue_wps_parse_server_error (JsonObject *object, GError **error)
 GClueWps *
 gclue_wps_get_singleton (void)
 {
-	return GCLUE_WPS (gclue_wps_mozilla_get_singleton ());
+	return GCLUE_WPS (gclue_wps_ichnaea_get_singleton ());
 }
