@@ -30,6 +30,7 @@ conf.set_quoted('PACKAGE_BUGREPORT', 'https://gitlab.freedesktop.org/geoclue/geo
 conf.set_quoted('TEST_SRCDIR', meson.project_source_root() + '/data/')
 conf.set_quoted('LOCALEDIR', localedir)
 conf.set_quoted('SYSCONFDIR', sysconfdir)
+conf.set_quoted('DEFAULT_WIFI_METHOD', get_option('default-wifi-method'))
 conf.set_quoted('DEFAULT_WIFI_URL', get_option('default-wifi-url'))
 conf.set_quoted('DEFAULT_WIFI_SUBMIT_URL', get_option('default-wifi-submit-url'))
 conf.set10('GCLUE_USE_WIFI_SOURCE', get_option('wifi-source'))

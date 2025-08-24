@@ -65,6 +65,10 @@ enable=true
 # Enable WiFi source
 enable=@default_wifi_enable@
 
+# Method (backend) to use for WiFi geolocation service. Currently implemented are:
+# 'ichnaea': use the Ichnaea API (MLS). Default
+method=@default_wifi_method@
+
 # URL to a WiFi geolocation service compatible with the Ichnaea API
 # (https://ichnaea.readthedocs.io/en/latest/api/geolocate.html).
 # An API key can be set by using the 'key' URL parameter.

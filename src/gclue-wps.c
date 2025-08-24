@@ -41,6 +41,15 @@ struct _GClueWpsPrivate
 };
 G_DEFINE_TYPE_WITH_PRIVATE (GClueWps, gclue_wps, G_TYPE_OBJECT)
 
+typedef GClueWps *    (*gclue_wps_get_singleton_cb)    (void);
+
+typedef struct _GClueWpsProvider GClueWpsProvider;
+struct _GClueWpsProvider
+{
+        const gchar *name;
+        gclue_wps_get_singleton_cb get_wps;
+};
+
 static const char *
 radiotypes[GCLUE_TOWER_TEC_MAX_VALID + 1] = {
         [GCLUE_TOWER_TEC_2G] = "gsm",
@@ -512,7 +521,17 @@ gclue_wps_parse_server_error (JsonObject *object, GError **error)
 }
 
 GClueWps *
-gclue_wps_get_singleton (void)
+gclue_wps_get_singleton (const char *method)
 {
-	return GCLUE_WPS (gclue_wps_ichnaea_get_singleton ());
+        GClueWpsProvider providers[] = {
+                {       "ichnaea",      gclue_wps_ichnaea_get_singleton         },
+        };
+
+        for (int i=0; i < G_N_ELEMENTS(providers); i++) {
+                if ((g_strcmp0 (method, providers[i].name) == 0))
+                return (*providers[i].get_wps)();
+        }
+
+        g_error ("Unknown WiFi method '%s'", method);
+        return NULL;
 }

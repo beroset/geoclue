@@ -316,7 +316,11 @@ gclue_ip_init (GClueIp *ip)
         method = gclue_config_get_ip_method (config);
         ip_url = gclue_config_get_ip_url (config);
         if (g_strcmp0 (method, "ichnaea") == 0) {
-                const char *wifi_url = gclue_config_get_wifi_url (config);
+                const char *wifi_url = NULL;
+                const char *wifi_method = gclue_config_get_wifi_method (config);
+
+                if (g_strcmp0 (wifi_method, "ichnaea") == 0)
+                        wifi_url = gclue_config_get_wifi_url (config);
 
                 gclue_web_source_set_locate_url (web_source,
                                                  ip_url ? : (wifi_url ? : BEACONDB_URL));

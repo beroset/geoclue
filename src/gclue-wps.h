@@ -91,7 +91,7 @@ SoupMessage    *gclue_wps_create_submit_query (GClueWps *self, const char *url,
 gboolean        gclue_wps_parse_submit_response (GClueWps *self, const char *response_contents,
                                                  gint status_code, GError **error);
 
-GClueWps       *gclue_wps_get_singleton (void);
+GClueWps       *gclue_wps_get_singleton (const char * method);
 
 gboolean        gclue_wps_should_ignore_bss (WPABSS *bss);
 gboolean        gclue_wps_get_bssid_from_bss (WPABSS *bss, char *bssid);

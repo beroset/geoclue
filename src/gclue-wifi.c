@@ -999,7 +999,7 @@ gclue_wifi_init (GClueWifi *wifi)
 
         wifi->priv->intf_cancellable = g_cancellable_new ();
 
-        wifi->priv->wps = gclue_wps_get_singleton ();
+	wifi->priv->wps = gclue_wps_get_singleton (gclue_config_get_wifi_method (config));
 
         gclue_web_source_set_locate_url (web_source,
                                          gclue_config_get_wifi_url (config));

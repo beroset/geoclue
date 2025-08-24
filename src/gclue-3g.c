@@ -228,7 +228,7 @@ gclue_3g_init (GClue3G *source)
 
         priv->cancellable = g_cancellable_new ();
 
-        priv->wps = gclue_wps_get_singleton ();
+        priv->wps = gclue_wps_get_singleton (gclue_config_get_wifi_method (config));
         gclue_web_source_set_locate_url (web_source,
                                          gclue_config_get_wifi_url (config));
         gclue_web_source_set_submit_url (web_source,
