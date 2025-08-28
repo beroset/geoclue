@@ -637,7 +637,7 @@ gclue_location_create_from_gga (const char *gga)
         }
 
         /* For syntax of GGA sentences:
-         * http://www.gpsinformation.org/dale/nmea.htm#GGA
+         * https://gpsd.gitlab.io/gpsd/NMEA.html#_gga_global_positioning_system_fix_data
          */
         timestamp = parse_nmea_timestamp (parts[1]);
         latitude = parse_coordinate_string (parts[2], parts[3]);
