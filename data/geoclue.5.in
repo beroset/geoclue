@@ -77,6 +77,8 @@ Network NMEA source configuration options
 .br
 Fetch location from NMEA sources on local network?
 .br
+(Sources are automatically discovered using avahi, domain "_nmea-0183._tcp".)
+.br
 .IP
 .B \fBnmea-socket=/var/run/gps-share.sock
 .br
