@@ -210,10 +210,7 @@ on_locator_location_changed (GObject    *gobject,
                 return; /* No location found yet */
 
         if (priv->location != NULL && below_threshold (client, new_location)) {
-                g_debug ("Updating location, below threshold");
-                g_object_set (priv->location,
-                              "location", new_location,
-                              NULL);
+                g_debug ("New location is below threshold, not updating");
                 return;
         }
 
