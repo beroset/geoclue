@@ -903,7 +903,7 @@ on_interface_proxy_ready (GObject      *source_object,
                           gpointer      user_data)
 {
         GClueWifi *wifi;
-        WPAInterface *interface;
+        g_autoptr(WPAInterface) interface = NULL;
         g_autoptr(GError) error = NULL;
         const gchar *driver;
 
@@ -924,25 +924,22 @@ on_interface_proxy_ready (GObject      *source_object,
         driver = wpa_interface_get_driver (interface);
         if (g_strcmp0 (driver, "wired") == 0) {
                 g_info ("Skipping wired interface '%s'", wpa_interface_get_ifname (interface));
-                g_object_unref (interface);
                 return;
         }
 
         wifi = GCLUE_WIFI (user_data);
         if (wifi->priv->interface != NULL) {
-                g_object_unref (interface);
                 return;
         }
 
-        wifi->priv->interface = interface;
+        wifi->priv->interface = g_steal_pointer (&interface);
         g_debug ("WiFi device '%s' added.",
-                 wpa_interface_get_ifname (interface));
+                 wpa_interface_get_ifname (wifi->priv->interface));
 
         if (gclue_location_source_get_active (GCLUE_LOCATION_SOURCE (wifi)))
                 connect_bss_signals (wifi);
         else
                 gclue_web_source_refresh_available_accuracy_level (GCLUE_WEB_SOURCE (wifi));
-
 }
 
 static void
