@@ -143,7 +143,6 @@ on_desktop_id_set (GObject *source_object,
 {
         g_autoptr(GError) error = NULL;
         g_autoptr(GVariant) retval = NULL;
-        g_autoptr(GVariant) params = NULL;
         g_autoptr(GDBusProxy) client = G_DBUS_PROXY (source_object);
         g_autoptr(GTask) task = G_TASK (user_data);
         ClientCreateData *data = g_task_get_task_data (task);
@@ -154,13 +153,12 @@ on_desktop_id_set (GObject *source_object,
                 return;
         }
 
-        params = g_variant_new ("(ssv)",
-                                "org.freedesktop.GeoClue2.Client",
-                                "RequestedAccuracyLevel",
-                                g_variant_new_uint32 (data->accuracy_level));
         g_dbus_proxy_call (g_steal_pointer (&client),
                            "org.freedesktop.DBus.Properties.Set",
-                           params,
+                           g_variant_new ("(ssv)",
+                                          "org.freedesktop.GeoClue2.Client",
+                                          "RequestedAccuracyLevel",
+                                          g_variant_new_uint32 (data->accuracy_level)),
                            G_DBUS_CALL_FLAGS_NONE,
                            -1,
                            NULL,
@@ -177,7 +175,6 @@ on_client_proxy_ready (GObject      *source_object,
         ClientDestroyData *destroy;
         g_autoptr(GClueClient) client = NULL;
         g_autoptr(GError) error = NULL;
-        g_autoptr(GVariant) params = NULL;
         g_autoptr(GTask) task = G_TASK (user_data);
 
         client = gclue_client_proxy_new_for_bus_finish (res, &error);
@@ -197,13 +194,12 @@ on_client_proxy_ready (GObject      *source_object,
                                    destroy);
        }
 
-        params = g_variant_new ("(ssv)",
-                                "org.freedesktop.GeoClue2.Client",
-                                "DesktopId",
-                                g_variant_new_string (data->desktop_id));
         g_dbus_proxy_call (G_DBUS_PROXY (g_steal_pointer (&client)),
                            "org.freedesktop.DBus.Properties.Set",
-                           params,
+                           g_variant_new ("(ssv)",
+                                          "org.freedesktop.GeoClue2.Client",
+                                          "DesktopId",
+                                          g_variant_new_string (data->desktop_id)),
                            G_DBUS_CALL_FLAGS_NONE,
                            -1,
                            NULL,
