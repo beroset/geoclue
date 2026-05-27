@@ -252,6 +252,9 @@ gclue_service_agent_constructed (GObject *object)
 {
         GError *error = NULL;
         GClueServiceAgent *agent = GCLUE_SERVICE_AGENT (object);
+
+        G_OBJECT_CLASS (gclue_service_agent_parent_class)->constructed (object);
+
         if (!g_dbus_interface_skeleton_export
                 (G_DBUS_INTERFACE_SKELETON (agent),
                  agent->priv->connection,

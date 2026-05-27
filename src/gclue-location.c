@@ -234,6 +234,8 @@ gclue_location_constructed (GObject *object)
         GClueLocation *location = GCLUE_LOCATION (object);
         gint64 timestamp;
 
+        G_OBJECT_CLASS (gclue_location_parent_class)->constructed (object);
+
         if (location->priv->timestamp != 0)
                 return;
 
