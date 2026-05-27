@@ -142,11 +142,9 @@ on_add_agent_ready (GObject      *source_object,
                     GAsyncResult *res,
                     gpointer      user_data)
 {
-        GError *error = NULL;
-
         g_dbus_proxy_call_finish (G_DBUS_PROXY (source_object),
                                   res,
-                                  &error);
+                                  NULL);
 }
 
 static void
@@ -250,7 +248,6 @@ on_name_vanished (GDBusConnection *connection,
 static void
 gclue_service_agent_constructed (GObject *object)
 {
-        GError *error = NULL;
         GClueServiceAgent *agent = GCLUE_SERVICE_AGENT (object);
 
         G_OBJECT_CLASS (gclue_service_agent_parent_class)->constructed (object);
@@ -259,7 +256,7 @@ gclue_service_agent_constructed (GObject *object)
                 (G_DBUS_INTERFACE_SKELETON (agent),
                  agent->priv->connection,
                  AGENT_PATH,
-                 &error)) {
+                 NULL)) {
                 return;
         }
         gclue_agent_set_max_accuracy_level (GCLUE_AGENT (agent),
