@@ -25,7 +25,9 @@
 #define GCLUE_SIMPLE_H
 
 #include <glib-object.h>
+#include <gmodule.h>
 #include <gio/gio.h>
+
 #include "gclue-client.h"
 #include "gclue-location.h"
 #include "gclue-enum-types.h"
@@ -58,20 +60,23 @@ struct _GClueSimpleClass
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (GClueSimple, g_object_unref)
 
-GType           gclue_simple_get_type     (void) G_GNUC_CONST;
+G_MODULE_EXPORT GType           gclue_simple_get_type     (void) G_GNUC_CONST;
 
-void            gclue_simple_new          (const char         *desktop_id,
+G_MODULE_EXPORT void            gclue_simple_new
+                                          (const char         *desktop_id,
                                            GClueAccuracyLevel  accuracy_level,
                                            GCancellable       *cancellable,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);
-GClueSimple *   gclue_simple_new_finish   (GAsyncResult       *result,
+G_MODULE_EXPORT GClueSimple *   gclue_simple_new_finish
+                                          (GAsyncResult       *result,
                                            GError            **error);
-GClueSimple *   gclue_simple_new_sync     (const char        *desktop_id,
+G_MODULE_EXPORT GClueSimple *   gclue_simple_new_sync
+                                          (const char        *desktop_id,
                                            GClueAccuracyLevel accuracy_level,
                                            GCancellable      *cancellable,
                                            GError           **error);
-void            gclue_simple_new_with_thresholds
+G_MODULE_EXPORT void            gclue_simple_new_with_thresholds
                                           (const char         *desktop_id,
                                            GClueAccuracyLevel  accuracy_level,
                                            guint               time_threshold,
@@ -79,17 +84,18 @@ void            gclue_simple_new_with_thresholds
                                            GCancellable       *cancellable,
                                            GAsyncReadyCallback callback,
                                            gpointer            user_data);
-GClueSimple *   gclue_simple_new_with_thresholds_finish (GAsyncResult   *result,
-                                                         GError        **error);
-GClueSimple *   gclue_simple_new_with_thresholds_sync
+G_MODULE_EXPORT GClueSimple *   gclue_simple_new_with_thresholds_finish
+                                          (GAsyncResult   *result,
+                                           GError        **error);
+G_MODULE_EXPORT GClueSimple *   gclue_simple_new_with_thresholds_sync
                                           (const char        *desktop_id,
                                            GClueAccuracyLevel accuracy_level,
                                            guint              time_threshold,
                                            guint              distance_threshold,
                                            GCancellable      *cancellable,
                                            GError           **error);
-GClueClient *   gclue_simple_get_client   (GClueSimple        *simple);
-GClueLocation * gclue_simple_get_location (GClueSimple        *simple);
+G_MODULE_EXPORT GClueClient *   gclue_simple_get_client   (GClueSimple *simple);
+G_MODULE_EXPORT GClueLocation * gclue_simple_get_location (GClueSimple *simple);
 
 G_END_DECLS
 
