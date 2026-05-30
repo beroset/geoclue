@@ -34,6 +34,7 @@
 
 G_BEGIN_DECLS
 
+/* gobject-linter-ignore-next-line: missing_export_macro */
 #define GCLUE_TYPE_SIMPLE            (gclue_simple_get_type())
 #define GCLUE_SIMPLE(obj)            (G_TYPE_CHECK_INSTANCE_CAST ((obj), GCLUE_TYPE_SIMPLE, GClueSimple))
 #define GCLUE_SIMPLE_CLASS(klass)    (G_TYPE_CHECK_CLASS_CAST ((klass),  GCLUE_TYPE_SIMPLE, GClueSimpleClass))
