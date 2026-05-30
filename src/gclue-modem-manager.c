@@ -195,6 +195,8 @@ gclue_modem_manager_set_property (GObject      *object,
 {
         GClueModem *modem = GCLUE_MODEM (object);
 
+        /* Properties are defined in GClueModem interface, ignore inter rule */
+        /* gobject-linter-ignore-next-line: property_switch_exhaustiveness */
         switch (prop_id) {
         case PROP_TIME_THRESHOLD:
                 gclue_modem_set_time_threshold (modem,
