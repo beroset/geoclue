@@ -25,36 +25,43 @@
 #define __GCLUE_HELPERS_H__
 
 #include <glib-object.h>
+#include <gmodule.h>
 #include <gio/gio.h>
 #include <geoclue.h>
 
 G_BEGIN_DECLS
 
-void            gclue_client_proxy_create        (const char         *desktop_id,
-                                                  GClueAccuracyLevel  accuracy_level,
-                                                  GCancellable       *cancellable,
-                                                  GAsyncReadyCallback callback,
-                                                  gpointer            user_data);
-GClueClient *   gclue_client_proxy_create_finish (GAsyncResult       *result,
-                                                  GError            **error);
-GClueClient *   gclue_client_proxy_create_sync   (const char         *desktop_id,
-                                                  GClueAccuracyLevel  accuracy_level,
-                                                  GCancellable       *cancellable,
-                                                  GError            **error);
+G_MODULE_EXPORT void          gclue_client_proxy_create
+                                        (const char                   *desktop_id,
+                                         GClueAccuracyLevel            accuracy_level,
+                                         GCancellable                 *cancellable,
+                                         GAsyncReadyCallback           callback,
+                                         gpointer                      user_data);
+G_MODULE_EXPORT GClueClient * gclue_client_proxy_create_finish
+                                        (GAsyncResult                 *result,
+                                         GError                      **error);
+G_MODULE_EXPORT GClueClient * gclue_client_proxy_create_sync
+                                        (const char                   *desktop_id,
+                                         GClueAccuracyLevel            accuracy_level,
+                                         GCancellable                 *cancellable,
+                                         GError                      **error);
 
-void            gclue_client_proxy_create_full        (const char                   *desktop_id,
-                                                       GClueAccuracyLevel            accuracy_level,
-                                                       GClueClientProxyCreateFlags   flags,
-                                                       GCancellable                 *cancellable,
-                                                       GAsyncReadyCallback           callback,
-                                                       gpointer                      user_data);
-GClueClient *   gclue_client_proxy_create_full_finish (GAsyncResult                 *result,
-                                                       GError                      **error);
-GClueClient *   gclue_client_proxy_create_full_sync   (const char                   *desktop_id,
-                                                       GClueAccuracyLevel            accuracy_level,
-                                                       GClueClientProxyCreateFlags  flags,
-                                                       GCancellable                 *cancellable,
-                                                       GError                      **error);
+G_MODULE_EXPORT void          gclue_client_proxy_create_full
+                                        (const char                   *desktop_id,
+                                         GClueAccuracyLevel            accuracy_level,
+                                         GClueClientProxyCreateFlags   flags,
+                                         GCancellable                 *cancellable,
+                                         GAsyncReadyCallback           callback,
+                                         gpointer                      user_data);
+G_MODULE_EXPORT GClueClient * gclue_client_proxy_create_full_finish
+                                        (GAsyncResult                 *result,
+                                         GError                      **error);
+G_MODULE_EXPORT GClueClient * gclue_client_proxy_create_full_sync
+                                        (const char                   *desktop_id,
+                                         GClueAccuracyLevel            accuracy_level,
+                                         GClueClientProxyCreateFlags  flags,
+                                         GCancellable                 *cancellable,
+                                         GError                      **error);
 
 G_END_DECLS
 
