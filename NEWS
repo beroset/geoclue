@@ -1,3 +1,23 @@
+2.8.2
+=====
+
+New features:
+- Translations for Georgian an Occitan and instructions for translators
+
+Fixes:
+- Building translations now works
+- Fix double free in on_desktop_id_set() and on_client_proxy_ready()
+- Fix some gobject-linter rules in the correctness category
+- Document the command to register network NMEA sources to avahi
+
+Contributors:
+- ax487
+- Teemu Ikonen
+
+Tranlators:
+- NorwayFun (ka)
+- Quentin (oc)
+
 2.8.1
 =====
 
