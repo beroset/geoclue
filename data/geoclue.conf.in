@@ -19,7 +19,7 @@ whitelist=@demo_agent@gnome-shell;io.elementary.desktop.agent-geoclue2;sm.puri.P
 enable=true
 
 # Method (backend) to use for IP location. Currently implemented are:
-# 'ichnaea': Use the Ichnaea (MLS) API with the URL from the wifi source.
+# 'ichnaea': Use the Ichnaea API (BeaconDB, Positon, etc.) with the URL from the wifi source.
 # 'gmaps': Use the location determined by Google Maps.
 # 'reallyfreegeoip': reallyfreegeoip.org. Fixed accuracy, see accuracy option below.
 method=ichnaea
