@@ -15,15 +15,12 @@ Geoclue can determine location in following ways:
 - 3G modems (accuracy: in kilometers)
 - Static location source (reads location from a system-wide file)
 
-WiFi and cell tower-based geolocation used to use
-[Mozilla Location Service](https://wiki.mozilla.org/CloudServices/Location),
-which closed on June 12th, 2024. Geoclue currently does not enable WiFi location
-by default. Some potential replacements for MLS are:
+WiFi and cell tower-based geolocation uses the crowd-sourced
+[BeaconDB](https://beacondb.net/) database by default.
+Other options are:
 - [Positon](https://positon.xyz/). *Free-of-charge, network-based location
 service for the open-source software community.* Uses data from a commercial
 location service, requires API keys.
-- [BeaconDB](https://beacondb.net/). *Public domain wireless geolocation
-database.* Crowd-sourced WiFi, Bluetooth and cell tower database.
 - [OLS](https://codeberg.org/tpikonen/ols). *Offline Location Service.*
 Local-data on-device server, mostly useful for devices with GPS.
 
