@@ -24,7 +24,6 @@
 #define GCLUE_ENUMS_H
 
 #include <glib.h>
-#include <gmodule.h>
 
 G_BEGIN_DECLS
 
@@ -48,7 +47,7 @@ typedef enum {/*< underscore_name=gclue_accuracy_level>*/
         GCLUE_ACCURACY_LEVEL_EXACT = 8,
 } GClueAccuracyLevel;
 
-G_MODULE_EXPORT const char *gclue_accuracy_level_get_string (GClueAccuracyLevel val);
+const char *gclue_accuracy_level_get_string (GClueAccuracyLevel val);
 
 /**
  * GClueClientProxyCreateFlags:
