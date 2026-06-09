@@ -6,12 +6,13 @@ is to make creating location-aware applications as simple as possible.
 
 Geoclue is Free Software, licensed under GNU GPLv2+.
 
-Geoclue comprises the following functionalities :
-- WiFi-based geolocation (accuracy: in meters)
-- GPS(A) receivers (accuracy: in centimeters)
+Geoclue can determine location in following ways:
+- WiFi-based geolocation (accuracy: in tens of meters)
+- GeoIP (accuracy: in tens to hundreds of kilometers
+- GPS(A) receivers (accuracy: in meters)
 - GPS of other devices on the local network, e.g smartphones (accuracy:
-  in centimeters)
-- 3G modems (accuracy: in kilometers, unless modem has GPS)
+  in meters)
+- 3G modems (accuracy: in kilometers)
 - Static location source (reads location from a system-wide file)
 
 WiFi and cell tower-based geolocation used to use
