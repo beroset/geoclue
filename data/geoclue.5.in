@@ -85,6 +85,15 @@ Fetch location from NMEA sources on local network?
 Use a nmea unix socket as the data source.
 If not set, unix socket will not be used.
 .br
+.IP
+.B \fBnmea-tcp=host:port
+.br
+Read NMEA sentences from a TCP endpoint, for example a network GPS device
+emitting NMEA-0183 on the LAN, or a gpsd instance configured to relay NMEA.
+This is an alternative to Avahi auto-discovery for sources that do not
+advertise themselves. IPv6 literals must be bracketed, e.g. [fe80::1]:10110.
+If not set, no TCP source will be used.
+.br
 .IP \fB[3g]
 .br
 3G source configuration options

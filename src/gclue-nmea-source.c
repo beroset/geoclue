@@ -37,6 +37,7 @@
 #include <avahi-common/malloc.h>
 #include <avahi-common/error.h>
 #include <avahi-glib/glib-watch.h>
+#include <gio/gio.h>
 #include <gio/gunixsocketaddress.h>
 
 /* Once we run out of NMEA services to try how long to wait
@@ -430,6 +431,37 @@ add_new_service_socket (GClueNMEASource *source,
                        const char *socket_path)
 {
         add_new_service (source, name, socket_path, 0, TRUE, NULL);
+}
+
+static void
+add_new_service_tcp (GClueNMEASource *source,
+                     const char *name,
+                     const char *host_port)
+{
+        g_autoptr(GSocketConnectable) addr = NULL;
+        g_autoptr(GError) error = NULL;
+        GNetworkAddress *net_addr;
+        guint16 port;
+
+        addr = g_network_address_parse (host_port, 0, &error);
+        if (addr == NULL) {
+                g_warning ("Invalid nmea-tcp address `%s`: %s",
+                           host_port, error->message);
+                return;
+        }
+
+        net_addr = G_NETWORK_ADDRESS (addr);
+        port = g_network_address_get_port (net_addr);
+        if (port == 0) {
+                g_warning ("nmea-tcp address `%s` is missing a port", host_port);
+                return;
+        }
+
+        add_new_service (source, name,
+                         g_network_address_get_hostname (net_addr),
+                         port,
+                         FALSE,  /* is_socket */
+                         NULL);  /* no TXT record: defaults to EXACT accuracy */
 }
 
 static void
@@ -1037,6 +1069,7 @@ gclue_nmea_source_init (GClueNMEASource *source)
 {
         GClueNMEASourcePrivate *priv;
         const char *nmea_socket;
+        const char *nmea_tcp;
         GClueConfig *config;
 
         source->priv = gclue_nmea_source_get_instance_private (source);
@@ -1051,6 +1084,13 @@ gclue_nmea_source_init (GClueNMEASource *source)
                 add_new_service_socket (source,
                                         "nmea-socket",
                                         nmea_socket);
+        }
+
+        nmea_tcp = gclue_config_get_nmea_tcp (config);
+        if (nmea_tcp != NULL) {
+                add_new_service_tcp (source,
+                                     "nmea-tcp",
+                                     nmea_tcp);
         }
 
         try_connect_avahi_client (source);

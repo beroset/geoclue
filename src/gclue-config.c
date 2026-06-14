@@ -52,6 +52,7 @@ struct _GClueConfigPrivate
         char *wifi_submit_url;
         char *wifi_submit_nick;
         char *nmea_socket;
+        char *nmea_tcp;
         char *ip_method;
         char *ip_url;
         double ip_accuracy;
@@ -94,6 +95,7 @@ gclue_config_finalize (GObject *object)
         g_clear_pointer (&priv->wifi_submit_url, g_free);
         g_clear_pointer (&priv->wifi_submit_nick, g_free);
         g_clear_pointer (&priv->nmea_socket, g_free);
+        g_clear_pointer (&priv->nmea_tcp, g_free);
         g_clear_pointer (&priv->ip_method, g_free);
 
         g_list_foreach (priv->app_configs, (GFunc) app_config_free, NULL);
@@ -397,6 +399,8 @@ load_network_nmea_config (GClueConfig *config)
                             &config->priv->enable_nmea_source);
         load_string_value (config, "network-nmea", "nmea-socket",
                            &config->priv->nmea_socket);
+        load_string_value (config, "network-nmea", "nmea-tcp",
+                           &config->priv->nmea_tcp);
 }
 
 static void
@@ -787,6 +791,12 @@ gclue_config_get_nmea_socket (GClueConfig *config)
 }
 
 const char *
+gclue_config_get_nmea_tcp (GClueConfig *config)
+{
+        return config->priv->nmea_tcp;
+}
+
+const char *
 gclue_config_get_wifi_url (GClueConfig *config)
 {
         return config->priv->wifi_url;
@@ -861,6 +871,14 @@ gclue_config_set_nmea_socket (GClueConfig *config,
 {
         g_clear_pointer (&config->priv->nmea_socket, g_free);
         config->priv->nmea_socket = g_strdup (nmea_socket);
+}
+
+void
+gclue_config_set_nmea_tcp (GClueConfig *config,
+                           const char  *nmea_tcp)
+{
+        g_clear_pointer (&config->priv->nmea_tcp, g_free);
+        config->priv->nmea_tcp = g_strdup (nmea_tcp);
 }
 
 gboolean

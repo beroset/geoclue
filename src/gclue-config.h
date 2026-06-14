@@ -76,6 +76,9 @@ gboolean            gclue_config_is_system_component    (GClueConfig     *config
 const char *        gclue_config_get_nmea_socket        (GClueConfig     *config);
 void                gclue_config_set_nmea_socket        (GClueConfig     *config,
                                                          const char  *nmea_socket);
+const char *        gclue_config_get_nmea_tcp           (GClueConfig     *config);
+void                gclue_config_set_nmea_tcp           (GClueConfig     *config,
+                                                         const char  *nmea_tcp);
 
 const char *        gclue_config_get_wifi_url           (GClueConfig     *config);
 const char *        gclue_config_get_wifi_submit_url    (GClueConfig     *config);

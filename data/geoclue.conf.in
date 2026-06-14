@@ -41,6 +41,12 @@ enable=true
 # Use an NMEA unix socket as the data source
 # nmea-socket=/var/run/gps-share.sock
 
+# Read NMEA sentences from a TCP host:port, e.g. a network GPS device emitting
+# NMEA-0183 on the LAN, or a gpsd instance configured to relay NMEA. This is an
+# alternative to Avahi auto-discovery for sources that do not advertise
+# themselves. IPv6 literals must be bracketed, e.g. [fe80::1]:10110.
+# nmea-tcp=192.168.1.1:10110
+
 # 3G source configuration options
 [3g]
 
