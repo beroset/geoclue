@@ -713,7 +713,8 @@ on_enable_agps_ready (GObject      *source,
         g_return_if_fail (GCLUE_IS_MODEM_MANAGER (source));
         manager = GCLUE_MODEM_MANAGER (source);
 
-        if (!enable_caps_finish (manager, result, &error)) {
+        if (!enable_caps_finish (manager, result, &error) && error &&
+            !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
                 g_warning ("Failed to enable assisted GPS: %s", error->message);
                 /* Clear AGPS caps so that subsequent calls to enable_caps do not fail */
                 manager->priv->caps &= ~(MM_MODEM_LOCATION_SOURCE_AGPS_MSB | MM_MODEM_LOCATION_SOURCE_AGPS_MSA);
@@ -755,19 +756,44 @@ enable_agps (GClueModemManager *manager)
 }
 
 static void
-disconnect_modem_location (GClueModemManager *manager)
+on_reset_caps_ready (GObject      *source,
+                     GAsyncResult *result,
+                     gpointer      user_data)
 {
-        GClueModemManagerPrivate *priv = manager->priv;
+        GClueModemManager *manager;
+        g_autoptr(GError) error = NULL;
 
-        if (!priv->modem_location) {
-                return;
+        g_return_if_fail (GCLUE_IS_MODEM_MANAGER (source));
+        manager = GCLUE_MODEM_MANAGER (source);
+
+        if (!enable_caps_finish (manager, result, &error) && error &&
+            !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED)) {
+                g_warning ("Could not reset modem location capabilities: %s",
+                           error->message);
         }
+}
 
-        g_signal_handlers_disconnect_by_func (G_OBJECT (priv->modem_location),
-                                              G_CALLBACK (on_location_changed),
-                                              manager);
+static void
+on_enabled_or_signals_location_notify (GObject    *modem_object,
+                                       GParamSpec *pspec,
+                                       gpointer    user_data)
+{
+        GClueModemManager *manager = GCLUE_MODEM_MANAGER (user_data);
+        MMModemLocation *modem_location = MM_MODEM_LOCATION (modem_object);
+        MMModemLocationSource enabled = mm_modem_location_get_enabled (modem_location);
+        MMModemLocationSource wanted = manager->priv->caps;
+        gboolean signals_location = mm_modem_location_signals_location (modem_location);
 
-        g_clear_object (&priv->modem_location);
+        g_debug ("ModemLocation properties changed, Enabled: %d, SignalsLocation: %d",
+                 enabled, signals_location);
+        if ((enabled & wanted) ^ wanted || !signals_location) {
+                g_debug ("Resetting ModemLocation to Enabled: %d, SignalsLocation: 1", wanted);
+                enable_caps (manager,
+                             wanted,
+                             manager->priv->cancellable,
+                             on_reset_caps_ready,
+                             manager);
+        }
 }
 
 static void
@@ -784,6 +810,48 @@ on_gps_refresh_rate_set (GObject      *source_object,
                            error->message);
                 /* TODO: try selecting better modem if GPS is unsupported? */
         }
+}
+
+static void
+on_gps_refresh_rate_notify (GObject    *modem_object,
+                            GParamSpec *pspec,
+                            gpointer    user_data)
+{
+        GClueModemManager *manager = GCLUE_MODEM_MANAGER (user_data);
+        MMModemLocation *modem_location = MM_MODEM_LOCATION (modem_object);
+
+        g_debug ("Change in GPS refresh rate");
+        if (mm_modem_location_get_gps_refresh_rate (modem_location)
+            > manager->priv->time_threshold) {
+                g_debug ("Modem GPS refresh rate degraded, resetting");
+                mm_modem_location_set_gps_refresh_rate (modem_location,
+                                                        manager->priv->time_threshold,
+                                                        manager->priv->cancellable,
+                                                        on_gps_refresh_rate_set,
+                                                        NULL);
+        }
+}
+
+static void
+disconnect_modem_location (GClueModemManager *manager)
+{
+        GClueModemManagerPrivate *priv = manager->priv;
+
+        if (!priv->modem_location) {
+                return;
+        }
+
+        g_signal_handlers_disconnect_by_func (G_OBJECT (priv->modem_location),
+                                              G_CALLBACK (on_location_changed),
+                                              manager);
+        g_signal_handlers_disconnect_by_func (G_OBJECT (priv->modem_location),
+                                              G_CALLBACK (on_enabled_or_signals_location_notify),
+                                              manager);
+        g_signal_handlers_disconnect_by_func (G_OBJECT (priv->modem_location),
+                                              G_CALLBACK (on_gps_refresh_rate_notify),
+                                              manager);
+
+        g_clear_object (&priv->modem_location);
 }
 
 static gboolean
@@ -814,6 +882,18 @@ try_modem_location (GClueModemManager *manager,
         g_signal_connect (G_OBJECT (manager->priv->modem_location),
                           "notify::location",
                           G_CALLBACK (on_location_changed),
+                          manager);
+        g_signal_connect (G_OBJECT (manager->priv->modem_location),
+                          "notify::enabled",
+                          G_CALLBACK (on_enabled_or_signals_location_notify),
+                          manager);
+        g_signal_connect (G_OBJECT (manager->priv->modem_location),
+                          "notify::signals-location",
+                          G_CALLBACK (on_enabled_or_signals_location_notify),
+                          manager);
+        g_signal_connect (G_OBJECT (manager->priv->modem_location),
+                          "notify::gps-refresh-rate",
+                          G_CALLBACK (on_gps_refresh_rate_notify),
                           manager);
 
         return TRUE;
