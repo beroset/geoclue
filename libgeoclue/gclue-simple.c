@@ -22,19 +22,17 @@
  */
 
 /**
- * SECTION: gclue-simple
- * @title: GClueSimple
- * @short_description: Simplified convenience API
+ * GClueSimple:
  *
  * #GClueSimple make it very simple to get latest location and monitoring
  * location updates. It takes care of the boring tasks of creating a
- * #GClueClientProxy instance, starting it, waiting till we have a location fix
- * and then creating a #GClueLocationProxy instance for it.
+ * [class@ClientProxy] instance, starting it, waiting till we have a location fix
+ * and then creating a [class@LocationProxy] instance for it.
  *
- * Use #gclue_simple_new() or #gclue_simple_new_sync() to create a new
+ * Use [func@Simple.new] or [ctor@Simple.new_sync] to create a new
  * #GClueSimple instance. Once you have a #GClueSimple instance, you can get the
- * latest location using #gclue_simple_get_location() or reading the
- * #GClueSimple:location property. To monitor location updates, connect to
+ * latest location using [method@Simple.get_location] or reading the
+ * [property@Simple:location] property. To monitor location updates, connect to
  * notify signal for this property.
  *
  * While most applications will find this API very useful, it is most
@@ -42,6 +40,25 @@
  * quickly as possible and do not care about accuracy (much).
  */
 
+/**
+ * GClueAccuracyLevel:
+ * @GCLUE_ACCURACY_LEVEL_NONE: Accuracy level unknown or unset.
+ * @GCLUE_ACCURACY_LEVEL_COUNTRY: Country-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_CITY: City-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_NEIGHBORHOOD: neighborhood-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_STREET: Street-level accuracy.
+ * @GCLUE_ACCURACY_LEVEL_EXACT: Exact accuracy. Typically requires GPS receiver.
+ *
+ * Used to specify level of accuracy requested by, or allowed for a client.
+ **/
+
+/**
+ * GClueClientProxyCreateFlags:
+ * @GCLUE_CLIENT_PROXY_CREATE_NONE: Empty set of create flags
+ * @GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE:
+ *      Automatically delete the client from the server when the [iface@Client] is
+ *      destroyed. This flag should usually be set.
+ **/
 #include <glib/gi18n.h>
 
 #include "gclue-simple.h"
@@ -743,15 +760,15 @@ gclue_simple_init (GClueSimple *simple)
 /**
  * gclue_simple_new:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @callback: A #GAsyncReadyCallback to call when the results are ready.
  * @user_data: User data to pass to @callback.
  *
  * Asynchronously creates a #GClueSimple instance. Use
- * #gclue_simple_new_finish() to get the created #GClueSimple instance.
+ * [ctor@Simple.new_finish] to get the created #GClueSimple instance.
  *
- * See #gclue_simple_new_sync() for the synchronous, blocking version
+ * See [ctor@Simple.new_sync] for the synchronous, blocking version
  * of this function.
  */
 void
@@ -774,10 +791,10 @@ gclue_simple_new (const char         *desktop_id,
 /**
  * gclue_simple_new_finish:
  * @result: The #GAsyncResult obtained from the #GAsyncReadyCallback passed to
- *          #gclue_simple_new().
+ *          [func@Simple.new].
  * @error: Return location for error or %NULL.
  *
- * Finishes an operation started with #gclue_simple_new().
+ * Finishes an operation started with [func@Simple.new].
  *
  * Returns: (transfer full) (type GClueSimple): The constructed proxy
  * object or %NULL if @error is set.
@@ -803,10 +820,10 @@ gclue_simple_new_finish (GAsyncResult *result,
 /**
  * gclue_simple_new_with_thresholds_finish:
  * @result: The #GAsyncResult obtained from the #GAsyncReadyCallback passed to
- *          #gclue_simple_new_with_thresholds().
+ *          [func@Simple.new_with_thresholds].
  * @error: Return location for error or %NULL.
  *
- * Finishes an operation started with #gclue_simple_new_with_thresholds().
+ * Finishes an operation started with [func@Simple.new_with_thresholds].
  *
  * Returns: (transfer full) (type GClueSimple): The constructed proxy
  * object or %NULL if @error is set.
@@ -845,11 +862,11 @@ out:
 /**
  * gclue_simple_new_sync:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @error: Return location for error or %NULL.
  *
- * The synchronous and blocking version of #gclue_simple_new().
+ * The synchronous and blocking version of [func@Simple.new].
  *
  * Returns: (transfer full) (type GClueSimple): The new #GClueSimple object or
  * %NULL if @error is set.
@@ -886,7 +903,7 @@ gclue_simple_new_sync (const char        *desktop_id,
 /**
  * gclue_simple_new_with_thresholds:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @time_threshold: Time threshold in seconds, 0 for no limit.
  * @distance_threshold: Distance threshold in meters, 0 for no limit.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
@@ -894,9 +911,9 @@ gclue_simple_new_sync (const char        *desktop_id,
  * @user_data: User data to pass to @callback.
  *
  * Asynchronously creates a #GClueSimple instance. Use
- * #gclue_simple_new_with_thresholds_finish() to get the created #GClueSimple instance.
+ * [ctor@Simple.new_with_thresholds_finish] to get the created #GClueSimple instance.
  *
- * See #gclue_simple_new_with_thresholds_sync() for the synchronous,
+ * See [ctor@Simple.new_with_thresholds_sync] for the synchronous,
  * blocking version of this function.
  */
 void
@@ -923,13 +940,13 @@ gclue_simple_new_with_thresholds (const char         *desktop_id,
 /**
  * gclue_simple_new_with_thresholds_sync:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @time_threshold: Time threshold in seconds, 0 for no limit.
  * @distance_threshold: Distance threshold in meters, 0 for no limit.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @error: Return location for error or %NULL.
  *
- * The synchronous and blocking version of #gclue_simple_new_with_thresholds().
+ * The synchronous and blocking version of [func@Simple.new_with_thresholds].
  *
  * Returns: (transfer full) (type GClueSimple): The new #GClueSimple object or
  * %NULL if @error is set.

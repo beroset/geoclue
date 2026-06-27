@@ -56,6 +56,8 @@ GClueClient *   gclue_client_proxy_create_full_sync   (const char               
                                                        GCancellable                 *cancellable,
                                                        GError                      **error);
 
+const char *gclue_accuracy_level_get_string (GClueAccuracyLevel val);
+
 G_END_DECLS
 
 #endif /* #ifndef __GCLUE_HELPERS_H__*/

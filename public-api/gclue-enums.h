@@ -27,17 +27,6 @@
 
 G_BEGIN_DECLS
 
-/**
- * GClueAccuracyLevel:
- * @GCLUE_ACCURACY_LEVEL_NONE: Accuracy level unknown or unset.
- * @GCLUE_ACCURACY_LEVEL_COUNTRY: Country-level accuracy.
- * @GCLUE_ACCURACY_LEVEL_CITY: City-level accuracy.
- * @GCLUE_ACCURACY_LEVEL_NEIGHBORHOOD: neighborhood-level accuracy.
- * @GCLUE_ACCURACY_LEVEL_STREET: Street-level accuracy.
- * @GCLUE_ACCURACY_LEVEL_EXACT: Exact accuracy. Typically requires GPS receiver.
- *
- * Used to specify level of accuracy requested by, or allowed for a client.
- **/
 typedef enum {/*< underscore_name=gclue_accuracy_level>*/
         GCLUE_ACCURACY_LEVEL_NONE = 0,
         GCLUE_ACCURACY_LEVEL_COUNTRY = 1,
@@ -47,15 +36,6 @@ typedef enum {/*< underscore_name=gclue_accuracy_level>*/
         GCLUE_ACCURACY_LEVEL_EXACT = 8,
 } GClueAccuracyLevel;
 
-const char *gclue_accuracy_level_get_string (GClueAccuracyLevel val);
-
-/**
- * GClueClientProxyCreateFlags:
- * @GCLUE_CLIENT_PROXY_CREATE_NONE: Empty set of create flags
- * @GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE:
- *      Automatically delete the client from the server when the #GClueClient is
- *      destroyed. This flag should usually be set.
- **/
 typedef enum {/*< underscore_name=gclue_client_proxy_create_flags>*/
         GCLUE_CLIENT_PROXY_CREATE_NONE        = 0,
         GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE = 1 << 0,

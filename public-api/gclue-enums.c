@@ -21,30 +21,3 @@
  */
 
 #include "gclue-enum-types.h"
-
-/**
- * gclue_accuracy_level_get_string:
- * @val: a GClueAccuracyLevel.
- *
- * Gets the nickname string for the #GClueAccuracyLevel specified at @val.
- *
- * Returns: (transfer none): a string with the nickname, or %NULL if not found. Do not free the returned value.
- */
-const char *
-gclue_accuracy_level_get_string (GClueAccuracyLevel val)
-{
-    static GEnumClass *enum_class = NULL;
-    GEnumValue *value;
-
-    if (enum_class == NULL) {
-            enum_class = g_type_class_ref (GCLUE_TYPE_ACCURACY_LEVEL);
-            g_return_val_if_fail (enum_class != NULL, NULL);
-    }
-    value = g_enum_get_value (enum_class, val);
-    if (value == NULL)
-            return NULL;
-
-    /* Leaking enum_class ref on purpose here */
-
-    return value->value_nick;
-}

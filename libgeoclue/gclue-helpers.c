@@ -283,19 +283,19 @@ on_client_proxy_full_finished (GObject      *source_object,
 /**
  * gclue_client_proxy_create:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @callback: A #GAsyncReadyCallback to call when the results are ready.
  * @user_data: User data to pass to @callback.
  *
  * A utility function to create a #GClueClientProxy without having to deal with
- * a #GClueManager. See also gclue_client_proxy_create_full() which improves
+ * a [iface@Manager]. See also [func@ClientProxy.create_full] which improves
  * resource management.
  *
- * This is identitcal to calling gclue_client_proxy_create_full() without any
+ * This is identitcal to calling [func@ClientProxy.create_full] without any
  * flags set.
  *
- * See #gclue_client_proxy_create_sync() for the synchronous, blocking version
+ * See [func@ClientProxy.create_sync] for the synchronous, blocking version
  * of this function.
  */
 void
@@ -320,10 +320,10 @@ gclue_client_proxy_create (const char         *desktop_id,
 /**
  * gclue_client_proxy_create_finish:
  * @result: The #GAsyncResult obtained from the #GAsyncReadyCallback passed to
- *          gclue_client_proxy_create().
+ *          [func@ClientProxy.create].
  * @error: Return location for error or %NULL.
  *
- * Finishes an operation started with gclue_client_proxy_create().
+ * Finishes an operation started with [func@ClientProxy.create].
  *
  * Returns: (transfer full) (type GClueClientProxy): The constructed proxy
  * object or %NULL if @error is set.
@@ -340,15 +340,15 @@ gclue_client_proxy_create_finish (GAsyncResult *result,
 /**
  * gclue_client_proxy_create_sync:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @error: Return location for error or %NULL.
  *
- * The synchronous and blocking version of #gclue_client_proxy_create().
- * See also gclue_client_proxy_create_full_sync() which improves resource
+ * The synchronous and blocking version of [func@ClientProxy.create].
+ * See also [func@ClientProxy.create_full_sync] which improves resource
  * management.
  *
- * This function is identical to calling gclue_client_proxy_create_full_sync()
+ * This function is identical to calling [func@ClientProxy.create_full_sync]
  * without any flags set.
  *
  * Returns: (transfer full) (type GClueClientProxy): The constructed proxy
@@ -371,21 +371,21 @@ gclue_client_proxy_create_sync (const char        *desktop_id,
 /**
  * gclue_client_proxy_create_full:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @flags: #GClueClientProxyCreateFlags to modify the creation.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @callback: A #GAsyncReadyCallback to call when the results are ready.
  * @user_data: User data to pass to @callback.
  *
  * A utility function to create a #GClueClientProxy without having to deal with
- * a #GClueManager.
+ * a [iface@Manager].
  *
- * By setting the #GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE flag you can ensure
+ * By setting the %GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE flag you can ensure
  * that the client will be deleted again from the geoclue service when
  * it is destroyed. This flag should be used unless you are doing explicit
  * resource management.
  *
- * See #gclue_client_proxy_create_full_sync() for the synchronous, blocking
+ * See [func@ClientProxy.create_full_sync] for the synchronous, blocking
  * version of this function.
  */
 void
@@ -418,10 +418,10 @@ gclue_client_proxy_create_full (const char                  *desktop_id,
 /**
  * gclue_client_proxy_create_full_finish:
  * @result: The #GAsyncResult obtained from the #GAsyncReadyCallback passed to
- *          gclue_client_proxy_create().
+ *          [func@ClientProxy.create].
  * @error: Return location for error or %NULL.
  *
- * Finishes an operation started with gclue_client_proxy_create_full().
+ * Finishes an operation started with [func@ClientProxy.create_full].
  *
  * Returns: (transfer full) (type GClueClientProxy): The constructed proxy
  * object or %NULL if @error is set.
@@ -457,14 +457,14 @@ on_client_proxy_created (GObject      *source_object,
 /**
  * gclue_client_proxy_create_full_sync:
  * @desktop_id: The desktop file id (the basename of the desktop file).
- * @accuracy_level: The requested accuracy level as #GClueAccuracyLevel.
+ * @accuracy_level: The requested accuracy level.
  * @flags: #GClueClientProxyCreateFlags to modify the creation.
  * @cancellable: (allow-none): A #GCancellable or %NULL.
  * @error: Return location for error or %NULL.
  *
- * The synchronous and blocking version of #gclue_client_proxy_create_full().
+ * The synchronous and blocking version of [func@ClientProxy.create_full].
  *
- * By setting the #GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE flag you can ensure
+ * By setting the %GCLUE_CLIENT_PROXY_CREATE_AUTO_DELETE flag you can ensure
  * that the client will be deleted again from the geoclue service when
  * it is destroyed. This flag should be used unless you are doing explicit
  * resource management.
@@ -497,4 +497,31 @@ gclue_client_proxy_create_full_sync (const char                 *desktop_id,
         g_slice_free (ClientCreateSyncData, data);
 
         return client;
+}
+
+/**
+ * gclue_accuracy_level_get_string:
+ * @val: a GClueAccuracyLevel.
+ *
+ * Gets the nickname string for the [enum@AccuracyLevel] specified at @val.
+ *
+ * Returns: (transfer none) (nullable): a string with the nickname, or %NULL if not found. Do not free the returned value.
+ */
+const char *
+gclue_accuracy_level_get_string (GClueAccuracyLevel val)
+{
+    static GEnumClass *enum_class = NULL;
+    GEnumValue *value;
+
+    if (enum_class == NULL) {
+            enum_class = g_type_class_ref (GCLUE_TYPE_ACCURACY_LEVEL);
+            g_return_val_if_fail (enum_class != NULL, NULL);
+    }
+    value = g_enum_get_value (enum_class, val);
+    if (value == NULL)
+            return NULL;
+
+    /* Leaking enum_class ref on purpose here */
+
+    return value->value_nick;
 }

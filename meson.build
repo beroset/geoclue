@@ -77,7 +77,7 @@ subdir('po')
 # If you look into this issue, you might also want to see how we can fix the
 # dependency issue that stops the user to run `ninja -C build geoclue-doc`
 # before `ninja -C build`.
-if get_option('gtk-doc') and get_option('libgeoclue')
+if get_option('docs') and get_option('libgeoclue')
   subdir('docs')
 endif
 
