@@ -35,6 +35,11 @@ method=ichnaea
 # Network NMEA source configuration options
 [network-nmea]
 
+# Network NMEA sources are automatically discovered using avahi, domain "_nmea-0183._tcp".
+# An NMEA service in your network can be registered to avahi by running
+# $ avahi-publish-service -H my.nmea.host "NMEA over TCP" _nmea-0183._tcp 50000
+# Here 'my.nmea.host' and '50000' are the hostname and port of the NMEA service.
+
 # Fetch location from NMEA sources on local network?
 enable=true
 

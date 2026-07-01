@@ -73,16 +73,23 @@ method) with this value.
 .br
 Network NMEA source configuration options
 .IP
+Network NMEA sources are automatically discovered using avahi,
+domain "_nmea-0183._tcp".
+An NMEA service in your network can be registered to avahi by running
+.IP
+.EX
+$ avahi-publish-service -H my.nmea.host "NMEA over TCP" _nmea-0183._tcp 50000
+.EE
+.IP
+Here 'my.nmea.host' and '50000' are the hostname and port of the NMEA service.
+.IP
 .B \fBenable=true
 .br
 Fetch location from NMEA sources on local network?
-.br
-(Sources are automatically discovered using avahi, domain "_nmea-0183._tcp".)
-.br
 .IP
 .B \fBnmea-socket=/var/run/gps-share.sock
 .br
-Use a nmea unix socket as the data source.
+Use a unix socket as the NMEA data source.
 If not set, unix socket will not be used.
 .br
 .IP \fB[3g]
