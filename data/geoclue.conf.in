@@ -70,6 +70,11 @@ enable=true
 # Enable WiFi source
 enable=@default_wifi_enable@
 
+# Method (backend) to use for WiFi geolocation service. Currently implemented are:
+# 'ichnaea': use the Ichnaea API (MLS). Default
+# 'yandex': use Yandex Locator API
+method=@default_wifi_method@
+
 # URL to a WiFi geolocation service compatible with the Ichnaea API
 # (https://ichnaea.readthedocs.io/en/latest/api/geolocate.html).
 # An API key can be set by using the 'key' URL parameter.
@@ -110,6 +115,14 @@ enable=@default_wifi_enable@
 # https://developers.google.com/maps/documentation/geolocation/policies
 #
 #url=https://www.googleapis.com/geolocation/v1/geolocate?key=YOUR_KEY
+
+# To use Yandex Locator API for WiFi geolocation, uncomment this URL and method
+# while changing YOUR_KEY to your Yandex API key
+#
+# https://yandex.com/maps-api/docs/locator/index.html
+#
+#method=yandex
+#url=http://locator.api.maps.yandex.ru/v1/locate?apikey=YOUR_KEY
 
 # Submit data to WiFi geolocation service
 # If set to true, geoclue will automatically submit network data

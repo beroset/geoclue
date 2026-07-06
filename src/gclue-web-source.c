@@ -27,7 +27,7 @@
 #include "gclue-web-source.h"
 #include "gclue-error.h"
 #include "gclue-location.h"
-#include "gclue-mozilla.h"
+#include "gclue-wps-ichnaea.h"
 #include "config.h"
 
 /**

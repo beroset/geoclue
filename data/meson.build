@@ -22,6 +22,12 @@ if get_option('enable-backend')
         conf.set('default_wifi_url', '<UNSET>')
     endif
 
+    if get_option('default-wifi-method') != ''
+        conf.set('default_wifi_method', get_option('default-wifi-method'))
+    else
+        conf.set('default_wifi_method', '<UNSET>')
+    endif
+
     conf_dir = join_paths(sysconfdir, 'geoclue')
     configure_file(output: 'geoclue.conf',
                    input: 'geoclue.conf.in',

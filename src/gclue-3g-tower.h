@@ -39,9 +39,11 @@ typedef struct _GClue3GTower GClue3GTower;
 #define GCLUE_3G_TOWER_COUNTRY_CODE_STR_LEN 3
 
 struct _GClue3GTower {
-        gchar   opc[GCLUE_3G_TOWER_OPERATOR_CODE_STR_LEN + 1];
-        gulong  lac;
-        gulong  cell_id;
+        gchar         opc[GCLUE_3G_TOWER_OPERATOR_CODE_STR_LEN + 1];
+        gulong        lac;
+        gulong        cell_id;
+        gdouble       signal_strength;
+        gboolean      signal_strength_valid;
         GClueTowerTec tec;
 };
 

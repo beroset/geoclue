@@ -78,13 +78,16 @@ gclue_modem_default_init (GClueModemInterface *iface)
                       0,
                       NULL,
                       NULL,
-                      gclue_marshal_VOID__STRING_ULONG_ULONG_ENUM,
+                      gclue_marshal_VOID__STRING_ULONG_ULONG_ENUM_DOUBLE_INT,
                       G_TYPE_NONE,
-                      4,
+                      6,
                       G_TYPE_STRING,
                       G_TYPE_ULONG,
                       G_TYPE_ULONG,
-                      G_TYPE_INT);
+                      G_TYPE_INT,
+                      G_TYPE_DOUBLE,
+                      G_TYPE_INT
+                );
 
         g_signal_new ("fix-cdma",
                       GCLUE_TYPE_MODEM,
@@ -150,6 +153,33 @@ gclue_modem_set_time_threshold (GClueModem *modem,
 
         return GCLUE_MODEM_GET_INTERFACE (modem)->set_time_threshold
                                                         (modem, threshold);
+}
+
+void
+gclue_modem_enable_3g_signals (GClueModem         *modem,
+                               GCancellable       *cancellable,
+                               GAsyncReadyCallback callback,
+                               gpointer            user_data)
+{
+        g_return_if_fail (GCLUE_IS_MODEM (modem));
+        g_return_if_fail (gclue_modem_get_is_3g_available (modem));
+
+        GCLUE_MODEM_GET_INTERFACE (modem)->enable_3g_signals (modem,
+                                                              cancellable,
+                                                              callback,
+                                                              user_data);
+}
+
+gboolean
+gclue_modem_enable_3g_signals_finish (GClueModem   *modem,
+                                      GAsyncResult *result,
+                                      GError      **error)
+{
+        g_return_val_if_fail (GCLUE_IS_MODEM (modem), FALSE);
+
+        return GCLUE_MODEM_GET_INTERFACE (modem)->enable_3g_signals_finish (modem,
+                                                                            result,
+                                                                            error);
 }
 
 void

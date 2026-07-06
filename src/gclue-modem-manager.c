@@ -50,6 +50,7 @@ struct _GClueModemManagerPrivate {
         MMLocation3gpp *location_3gpp;
         gboolean location_3gpp_ignore_previous;
         MMLocationGpsNmea *location_nmea;
+        MMModemSignal *modem_signal;
 
         GCancellable *cancellable;
 
@@ -105,6 +106,22 @@ static gboolean
 gclue_modem_manager_enable_3g_finish (GClueModem   *modem,
                                       GAsyncResult *result,
                                       GError      **error);
+
+static void
+gclue_modem_manager_enable_3g_signals (GClueModem         *modem,
+                                       GCancellable       *cancellable,
+                                       GAsyncReadyCallback callback,
+                                       gpointer            user_data);
+static void
+gclue_modem_manager_disable_3g_signals (GClueModemManager *manager,
+                                        GCancellable      *cancellable,
+                                        GError           **error);
+
+static gboolean
+gclue_modem_manager_enable_3g_signals_finish (GClueModem   *modem,
+                                              GAsyncResult *result,
+                                              GError      **error);
+
 static void
 gclue_modem_manager_enable_cdma (GClueModem         *modem,
                                  GCancellable       *cancellable,
@@ -150,6 +167,7 @@ gclue_modem_manager_finalize (GObject *gmodem)
         g_clear_object (&priv->mm_object);
         g_clear_object (&priv->modem);
         g_clear_object (&priv->modem_location);
+        g_clear_object (&priv->modem_signal);
         g_clear_pointer (&priv->modems_not_enabled, g_hash_table_unref);
 }
 
@@ -261,6 +279,8 @@ gclue_modem_interface_init (GClueModemInterface *iface)
         iface->set_time_threshold = gclue_modem_manager_set_time_threshold;
         iface->enable_3g = gclue_modem_manager_enable_3g;
         iface->enable_3g_finish = gclue_modem_manager_enable_3g_finish;
+        iface->enable_3g_signals = gclue_modem_manager_enable_3g_signals;
+        iface->enable_3g_signals_finish = gclue_modem_manager_enable_3g_signals_finish;
         iface->enable_cdma = gclue_modem_manager_enable_cdma;
         iface->enable_cdma_finish = gclue_modem_manager_enable_cdma_finish;
         iface->enable_gps = gclue_modem_manager_enable_gps;
@@ -339,7 +359,7 @@ static void clear_3gpp_location (GClueModemManager *manager)
         }
 
         g_clear_object (&priv->location_3gpp);
-        g_signal_emit (manager, signals[FIX_3G], 0, NULL, 0, 0, GCLUE_TOWER_TEC_NO_FIX);
+        g_signal_emit (manager, signals[FIX_3G], 0, NULL, 0, 0, GCLUE_TOWER_TEC_NO_FIX, 0.0, 0);
 }
 
 static void
@@ -355,6 +375,9 @@ on_get_3gpp_ready (GObject      *source_object,
         const gchar *opc;
         gulong lac, cell_id;
         GClueTowerTec tec;
+        MMSignal *signal = NULL;
+        gdouble signal_strength = MM_SIGNAL_UNKNOWN;
+        int signal_strength_valid = 0;
 #if !MM_CHECK_VERSION(1, 18, 0)
         g_autoptr(GError) error = NULL;
         gchar opc_buf[GCLUE_3G_TOWER_OPERATOR_CODE_STR_LEN + 1];
@@ -425,7 +448,21 @@ on_get_3gpp_ready (GObject      *source_object,
         priv->location_3gpp_ignore_previous = FALSE;
         priv->tec = tec;
 
-        g_signal_emit (manager, signals[FIX_3G], 0, opc, lac, cell_id, tec);
+        if (priv->modem_signal) {
+                    signal = mm_modem_signal_get_lte (priv->modem_signal);
+                    if (!signal)
+                            signal = mm_modem_signal_get_umts (priv->modem_signal);
+                    if (!signal)
+                            signal = mm_modem_signal_get_gsm (priv->modem_signal);
+                    if (signal) {
+                        signal_strength = mm_signal_get_rssi (signal);
+                        signal_strength_valid = (signal_strength != MM_SIGNAL_UNKNOWN);
+                        g_object_unref (signal);
+                    }
+        }
+
+        g_signal_emit (manager, signals[FIX_3G], 0, opc, lac, cell_id, tec,
+                       signal_strength, signal_strength_valid);
 }
 
 static void
@@ -678,6 +715,9 @@ clear_caps (GClueModemManager    *manager,
         if (priv->modem_location == NULL)
                 return TRUE;
 
+        if (priv->modem_signal) {
+                gclue_modem_manager_disable_3g_signals (manager, cancellable, error);
+        }
         priv->caps &= ~caps;
 
         return mm_modem_location_setup_sync (priv->modem_location,
@@ -768,6 +808,7 @@ disconnect_modem_location (GClueModemManager *manager)
                                               manager);
 
         g_clear_object (&priv->modem_location);
+        g_clear_object (&priv->modem_signal);
 }
 
 static void
@@ -804,6 +845,11 @@ try_modem_location (GClueModemManager *manager,
 
         g_assert (!manager->priv->modem_location);
         manager->priv->modem_location = g_object_ref (modem_location);
+
+        g_assert (!manager->priv->modem_signal);
+        manager->priv->modem_signal = mm_object_get_modem_signal (mm_object);
+        if (!manager->priv->modem_signal)
+                g_warning ("Modem '%s' does not provide extended signal information", path);
 
         mm_modem_location_set_gps_refresh_rate (manager->priv->modem_location,
                                                 manager->priv->time_threshold,
@@ -1175,6 +1221,70 @@ gclue_modem_manager_set_time_threshold (GClueModem *modem,
         g_debug ("%s: New time-threshold:  %u",
                  G_OBJECT_TYPE_NAME (manager),
                  time_threshold);
+}
+
+static gboolean
+gclue_modem_manager_enable_3g_signals_finish (GClueModem   *modem,
+                                              GAsyncResult *result,
+                                              GError      **error)
+{
+        GClueModemManager *manager;
+
+        g_return_val_if_fail (GCLUE_IS_MODEM_MANAGER (modem), FALSE);
+        manager = GCLUE_MODEM_MANAGER (modem);
+        g_return_val_if_fail (g_task_is_valid (result, manager), FALSE);
+
+        return g_task_propagate_boolean (G_TASK (result), error);
+}
+
+static void
+on_modem_manager_3g_signals_setup (GObject      *modem_object,
+                                   GAsyncResult *result,
+                                   gpointer      user_data)
+{
+        GTask *task = G_TASK (user_data);
+        GError *error = NULL;
+        gboolean res;
+
+        res = mm_modem_signal_setup_finish (MM_MODEM_SIGNAL (modem_object),
+                                            result, &error);
+        if (!res)
+                g_warning ("Failed to setup extended signal information");
+
+        g_task_return_boolean (task, TRUE);
+        g_object_unref (task);
+}
+
+static void
+gclue_modem_manager_enable_3g_signals (GClueModem         *modem,
+                                       GCancellable       *cancellable,
+                                       GAsyncReadyCallback callback,
+                                       gpointer            user_data)
+{
+        GTask *task;
+        GClueModemManager *manager;
+
+        g_return_if_fail (GCLUE_IS_MODEM_MANAGER (modem));
+        manager = GCLUE_MODEM_MANAGER (modem);
+
+        if (manager->priv->modem_signal) {
+                task = g_task_new (manager, cancellable, callback, user_data);
+                mm_modem_signal_setup (manager->priv->modem_signal,
+                                       5, /* seconds */
+                                       g_task_get_cancellable (task),
+                                       on_modem_manager_3g_signals_setup,
+                                       task);
+        }
+}
+
+static void
+gclue_modem_manager_disable_3g_signals (GClueModemManager  *manager,
+                                        GCancellable       *cancellable,
+                                        GError            **error)
+{
+        g_return_if_fail (GCLUE_IS_MODEM_MANAGER (manager));
+        mm_modem_signal_setup_sync (manager->priv->modem_signal,
+                                    0 /* secs */, NULL, NULL);
 }
 
 static void

@@ -124,14 +124,32 @@ WiFi source configuration options
 .B \fBenable=true
 .br
 Enable WiFi source
+.br
+.IP
+.B \fBmethod=ichnaea
+.br
+Method (backend) to use for WiFi geolocation service. Currently implemented are:
+.br
+"ichnaea": Use the Ichnaea API. Default
+.br
+"yandex": Use the Yandex Locator API
+.br
 .IP
 .B url=\fIhttps://example.com/v1/geolocate?key=YOUR_KEY
 .br
-URL to wireless geolocation service compatible with the Ichnaea API
-(https://ichnaea.readthedocs.io/en/latest/api/geolocate.html). If not set,
-defaults to an URL set in the build configuration. If an URL is not set here or
-in the build configuration, the wifi and 3g sources will be disabled. An API key
+URL to wireless geolocation service compatible with selected
+method. If not set, defaults to an URL set in the build
+configuration. If an URL is not set here or
+in the build configuration, the wifi and 3g sources will be disabled.
+.br
+For the Ichnaea API
+(https://ichnaea.readthedocs.io/en/latest/api/geolocate.html) an API key
 can be set with the "key" URL parameter.
+.br
+For the Yandex Locator API
+(https://yandex.com/maps-api/docs/locator/index.html) an API key
+can be set with the "apikey" URL parameter.
+.br
 .IP
 .B submit-data=false
 .br

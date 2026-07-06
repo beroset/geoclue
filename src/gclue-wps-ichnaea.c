@@ -19,155 +19,32 @@
  * Authors: Zeeshan Ali (Khattak) <zeeshanak@gnome.org>
  */
 
-#include <stdlib.h>
 #include <glib.h>
 #include <json-glib/json-glib.h>
-#include <string.h>
-#include <config.h>
-#include "gclue-mozilla.h"
-#include "gclue-3g-tower.h"
+#include "gclue-wps-ichnaea.h"
 #include "gclue-config.h"
-#include "gclue-error.h"
 #include "gclue-wifi.h"
 
 /**
- * SECTION:gclue-mozilla
+ * SECTION:gclue-ichnaea
  * @short_description: Helpers to create queries for and parse response of,
- * Mozilla Location Service.
+ * Ichnaea-compatible service.
  *
  * Contains API to get the geolocation based on IP address, nearby WiFi networks
  * and 3GPP cell tower info. It uses
- * <ulink url="https://wiki.mozilla.org/CloudServices/Location">Mozilla Location
- * Service</ulink> to achieve that. The URL is kept in our configuration file so
- * its easy to switch to Google's API.
+ * <ulink url="https://ichnaea.readthedocs.io/en/latest/api/geolocate.html">Ichnaea protocol</ulink>
+ * to achieve that. The URL is kept in our configuration file so its easy
+ * to switch to Google's API.
  **/
 
-struct _GClueMozillaPrivate
+struct _GClueWpsIchnaea
 {
-        GClueWifi *wifi;
-
-        GClue3GTower tower;
-        gboolean tower_valid;
-        gboolean tower_submitted;
-
-        gboolean bss_submitted;
+        GObject parent_class;
 };
-
-G_DEFINE_TYPE_WITH_CODE (GClueMozilla,
-                         gclue_mozilla,
-                         G_TYPE_OBJECT,
-                         G_ADD_PRIVATE (GClueMozilla))
-
-#define BSSID_LEN 6
-#define BSSID_STR_LEN 17
-#define MAX_SSID_LEN 32
-
-static guint
-variant_to_string (GVariant *variant, guint max_len, char *ret)
-{
-        guint i;
-        guint len;
-
-        len = g_variant_n_children (variant);
-        if (len == 0)
-                return 0;
-        g_return_val_if_fail(len <= max_len, 0);
-        ret[len] = '\0';
-
-        for (i = 0; i < len; i++)
-                g_variant_get_child (variant,
-                                     i,
-                                     "y",
-                                     &ret[i]);
-
-        return len;
-}
-
-static guint
-get_ssid_from_bss (WPABSS *bss, char *ssid)
-{
-        GVariant *variant = wpa_bss_get_ssid (bss);
-        if (variant == NULL)
-                return 0;
-
-        return variant_to_string (variant, MAX_SSID_LEN, ssid);
-}
-
-static gboolean
-get_bssid_from_bss (WPABSS *bss, char *bssid)
-{
-        GVariant *variant;
-        char raw_bssid[BSSID_LEN + 1] = { 0 };
-        guint raw_len, i;
-
-        variant = wpa_bss_get_bssid (bss);
-        if (variant == NULL)
-                return FALSE;
-
-        raw_len = variant_to_string (variant, BSSID_LEN, raw_bssid);
-        g_return_val_if_fail (raw_len == BSSID_LEN, FALSE);
-
-        for (i = 0; i < BSSID_LEN; i++) {
-                unsigned char c = (unsigned char) raw_bssid[i];
-
-                if (i == BSSID_LEN - 1) {
-                        g_snprintf (bssid + (i * 3), 3, "%02x", c);
-                } else {
-                        g_snprintf (bssid + (i * 3), 4, "%02x:", c);
-                }
-        }
-
-        return TRUE;
-}
-
-static gboolean
-operator_code_to_mcc_mnc (const gchar *opc,
-                          gint64      *mcc_p,
-                          gint64      *mnc_p)
-{
-        gchar *end;
-        gchar mcc_str[GCLUE_3G_TOWER_COUNTRY_CODE_STR_LEN + 1] = { 0 };
-
-        g_strlcpy (mcc_str, opc, GCLUE_3G_TOWER_COUNTRY_CODE_STR_LEN + 1);
-        *mcc_p = g_ascii_strtoll (mcc_str, &end, 10);
-        if (*end != '\0')
-                goto error;
-
-        *mnc_p = g_ascii_strtoll (opc + GCLUE_3G_TOWER_COUNTRY_CODE_STR_LEN,
-                                  &end, 10);
-        if (*end != '\0')
-                goto error;
-
-        return TRUE;
-error:
-        g_warning ("Operator code conversion failed");
-        return FALSE;
-}
-
-static gboolean
-towertec_to_radiotype (GClueTowerTec tec,
-                       const char **radiotype_p)
-{
-        switch (tec) {
-        case GCLUE_TOWER_TEC_2G:
-            *radiotype_p = "gsm";
-            break;
-        case GCLUE_TOWER_TEC_3G:
-            *radiotype_p = "wcdma";
-            break;
-        case GCLUE_TOWER_TEC_4G:
-            *radiotype_p = "lte";
-            break;
-        default:
-            *radiotype_p = NULL;
-            return FALSE;
-        }
-
-        return TRUE;
-}
+G_DEFINE_TYPE (GClueWpsIchnaea, gclue_wps_ichnaea, GCLUE_TYPE_WPS)
 
 SoupMessage *
-gclue_mozilla_create_query (GClueMozilla  *mozilla,
+gclue_wps_ichnaea_create_query (GClueWps  *self,
                             const char *url,
                             gboolean skip_tower,
                             gboolean skip_bss,
@@ -186,13 +63,15 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
         guint n_non_ignored_bsss;
         GList *iter;
         gint64 mcc, mnc;
+        GClueWifi * wifi;
         g_autoptr(GBytes) body = NULL;
 
         builder = json_builder_new ();
         json_builder_begin_object (builder);
 
-        if (mozilla->priv->wifi && !skip_bss) {
-                bss_list = gclue_wifi_get_bss_list (mozilla->priv->wifi);
+        wifi = gclue_wps_get_wifi (self);
+        if (wifi && !skip_bss) {
+                bss_list = gclue_wifi_get_bss_list (wifi);
         }
         /* We send pure geoip query using empty object if both bss_list and
          * tower are NULL.
@@ -201,19 +80,13 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
          * BSS list as MLS will only do a geoip lookup anyway.
          * See https://ichnaea.readthedocs.io/en/latest/api/geolocate.html#field-definition
          */
-        n_non_ignored_bsss = 0;
-        for (iter = bss_list; iter != NULL; iter = iter->next) {
-                WPABSS *bss = WPA_BSS (iter->data);
+        n_non_ignored_bsss = gclue_wps_get_non_ignored_bss_number (bss_list);
 
-                if (gclue_mozilla_should_ignore_bss (bss))
-                        continue;
+        if (!skip_tower &&
+            gclue_wps_towertec_to_radiotype (self, &radiotype) &&
+            gclue_wps_operator_code_to_mcc_mnc (self, &mcc, &mnc)) {
+                GClue3GTower *tower = gclue_wps_get_tower (self);
 
-                n_non_ignored_bsss++;
-        }
-
-        if (mozilla->priv->tower_valid && !skip_tower &&
-            towertec_to_radiotype (mozilla->priv->tower.tec, &radiotype) &&
-            operator_code_to_mcc_mnc (mozilla->priv->tower.opc, &mcc, &mnc)) {
                 json_builder_set_member_name (builder, "radioType");
                 json_builder_add_string_value (builder, radiotype);
 
@@ -223,15 +96,20 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
                 json_builder_begin_object (builder);
 
                 json_builder_set_member_name (builder, "cellId");
-                json_builder_add_int_value (builder, mozilla->priv->tower.cell_id);
+                json_builder_add_int_value (builder, tower->cell_id);
                 json_builder_set_member_name (builder, "mobileCountryCode");
                 json_builder_add_int_value (builder, mcc);
                 json_builder_set_member_name (builder, "mobileNetworkCode");
                 json_builder_add_int_value (builder, mnc);
                 json_builder_set_member_name (builder, "locationAreaCode");
-                json_builder_add_int_value (builder, mozilla->priv->tower.lac);
+                json_builder_add_int_value (builder, tower->lac);
                 json_builder_set_member_name (builder, "radioType");
                 json_builder_add_string_value (builder, radiotype);
+
+                if (tower->signal_strength_valid) {
+                        json_builder_set_member_name (builder, "signalStrength");
+                        json_builder_add_int_value (builder, tower->signal_strength);
+                }
 
                 json_builder_end_object (builder);
 
@@ -251,17 +129,17 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
                         gint16 strength_dbm;
                         guint age_ms;
 
-                        if (gclue_mozilla_should_ignore_bss (bss))
+                        if (gclue_wps_should_ignore_bss (bss))
                                 continue;
 
                         json_builder_begin_object (builder);
 
                         json_builder_set_member_name (builder, "macAddress");
-                        get_bssid_from_bss (bss, mac);
+                        gclue_wps_get_bssid_from_bss (bss, mac);
                         json_builder_add_string_value (builder, mac);
 
                         json_builder_set_member_name (builder, "ssid");
-                        get_ssid_from_bss (bss, ssid);
+                        gclue_wps_get_ssid_from_bss (bss, ssid);
                         json_builder_add_string_value (builder, ssid);
 
                         json_builder_set_member_name (builder, "signalStrength");
@@ -308,31 +186,11 @@ gclue_mozilla_create_query (GClueMozilla  *mozilla,
         return ret;
 }
 
-static gboolean
-parse_server_error (JsonObject *object, GError **error)
-{
-        JsonObject *error_obj;
-        const char *message;
-
-        if (!json_object_has_member (object, "error"))
-            return FALSE;
-
-        error_obj = json_object_get_object_member (object, "error");
-        if (json_object_has_member (error_obj, "message")) {
-                message = json_object_get_string_member (error_obj, "message");
-        } else {
-                message = "Unknown error";
-        }
-
-        g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED, message);
-
-        return TRUE;
-}
-
 GClueLocation *
-gclue_mozilla_parse_response (const char *json,
-                              const char *location_description,
-                              GError    **error)
+gclue_wps_ichnaea_parse_response (GClueWps   *self,
+                                  const char *json,
+                                  const char *location_description,
+                                  GError    **error)
 {
         g_autoptr(JsonParser) parser = NULL;
         JsonNode *node;
@@ -349,7 +207,7 @@ gclue_mozilla_parse_response (const char *json,
         node = json_parser_get_root (parser);
         object = json_node_get_object (node);
 
-        if (parse_server_error (object, error))
+        if (gclue_wps_parse_server_error (object, error))
                 return NULL;
 
         if (json_object_has_member (object, "fallback")) {
@@ -383,19 +241,11 @@ gclue_mozilla_parse_response (const char *json,
         return location;
 }
 
-gboolean
-gclue_mozilla_parse_submit_response (const char *response_contents,
-                                     gint        status_code,
-                                     GError    **error)
-{
-        return status_code == SOUP_STATUS_OK;
-}
-
-SoupMessage *
-gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
-                                   const char    *url,
-                                   GClueLocation *location,
-                                   GError       **error)
+static SoupMessage *
+gclue_wps_ichnaea_create_submit_query (GClueWps      *self,
+                                       const char    *url,
+                                       GClueLocation *location,
+                                       GError       **error)
 {
         SoupMessage *ret = NULL;
         SoupMessageHeaders *request_headers;
@@ -411,16 +261,17 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
         guint64 time_ms;
         gint64 mcc, mnc;
         GClueConfig *config;
+        GClueWifi * wifi;
         g_autoptr(GBytes) body = NULL;
 
-        if (mozilla->priv->bss_submitted &&
-            (!mozilla->priv->tower_valid ||
-             mozilla->priv->tower_submitted))
+        if (gclue_wps_get_bss_submitted (self) &&
+            (!gclue_wps_has_tower (self) ||
+             gclue_wps_get_tower_submitted (self)))
         {
                 g_debug ("Already created submit req for this data (bss submitted %d; tower: valid %d submitted %d)",
-                         (int)mozilla->priv->bss_submitted,
-                         (int)mozilla->priv->tower_valid,
-                         (int)mozilla->priv->tower_submitted);
+                         (int)gclue_wps_get_bss_submitted (self),
+                         (int)gclue_wps_has_tower (self),
+                         (int)gclue_wps_get_tower_submitted (self));
                 goto out;
         }
 
@@ -472,8 +323,9 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
 
         json_builder_end_object (builder); /* position */
 
-        if (mozilla->priv->wifi) {
-                bss_list = gclue_wifi_get_bss_list (mozilla->priv->wifi);
+        wifi = gclue_wps_get_wifi (self);
+        if (wifi) {
+                bss_list = gclue_wifi_get_bss_list (wifi);
         }
         if (bss_list != NULL) {
                 json_builder_set_member_name (builder, "wifiAccessPoints");
@@ -487,17 +339,17 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
                         guint16 frequency;
                         guint age_ms;
 
-                        if (gclue_mozilla_should_ignore_bss (bss))
+                        if (gclue_wps_should_ignore_bss (bss))
                                 continue;
 
                         json_builder_begin_object (builder);
 
                         json_builder_set_member_name (builder, "macAddress");
-                        get_bssid_from_bss (bss, mac);
+                        gclue_wps_get_bssid_from_bss (bss, mac);
                         json_builder_add_string_value (builder, mac);
 
                         json_builder_set_member_name (builder, "ssid");
-                        get_ssid_from_bss (bss, ssid);
+                        gclue_wps_get_ssid_from_bss (bss, ssid);
                         json_builder_add_string_value (builder, ssid);
 
                         json_builder_set_member_name (builder, "signalStrength");
@@ -518,9 +370,10 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
                 json_builder_end_array (builder); /* wifiAccessPoints */
         }
 
-        if (mozilla->priv->tower_valid &&
-            towertec_to_radiotype (mozilla->priv->tower.tec, &radiotype) &&
-            operator_code_to_mcc_mnc (mozilla->priv->tower.opc, &mcc, &mnc)) {
+        if (gclue_wps_towertec_to_radiotype (self, &radiotype) &&
+            gclue_wps_operator_code_to_mcc_mnc (self, &mcc, &mnc)) {
+                GClue3GTower *tower = gclue_wps_get_tower (self);
+
                 json_builder_set_member_name (builder, "cellTowers");
                 json_builder_begin_array (builder);
 
@@ -529,13 +382,18 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
                 json_builder_set_member_name (builder, "radioType");
                 json_builder_add_string_value (builder, radiotype);
                 json_builder_set_member_name (builder, "cellId");
-                json_builder_add_int_value (builder, mozilla->priv->tower.cell_id);
+                json_builder_add_int_value (builder, tower->cell_id);
                 json_builder_set_member_name (builder, "mobileCountryCode");
                 json_builder_add_int_value (builder, mcc);
                 json_builder_set_member_name (builder, "mobileNetworkCode");
                 json_builder_add_int_value (builder, mnc);
                 json_builder_set_member_name (builder, "locationAreaCode");
-                json_builder_add_int_value (builder, mozilla->priv->tower.lac);
+                json_builder_add_int_value (builder, tower->lac);
+
+                if (tower->signal_strength_valid) {
+                        json_builder_set_member_name (builder, "signalStrength");
+                        json_builder_add_int_value (builder, tower->signal_strength);
+                }
 
                 json_builder_end_object (builder);
 
@@ -565,163 +423,45 @@ gclue_mozilla_create_submit_query (GClueMozilla  *mozilla,
         soup_message_set_request_body_from_bytes (ret, "application/json", body);
         g_debug ("Sending following request to '%s':\n%s", url, data);
 
-        mozilla->priv->bss_submitted = TRUE;
-        mozilla->priv->tower_submitted = TRUE;
-
+        gclue_wps_set_bss_submitted (self, TRUE);
+        gclue_wps_set_tower_submitted (self, TRUE);
 out:
         return ret;
 }
 
-gboolean
-gclue_mozilla_should_ignore_bss (WPABSS *bss)
+static void
+gclue_wps_ichnaea_finalize (GObject *object)
 {
-        char ssid[MAX_SSID_LEN + 1] = { 0 };
-        char bssid[BSSID_STR_LEN + 1] = { 0 };
-        guint len;
-
-        if (!get_bssid_from_bss (bss, bssid)) {
-                g_debug ("Ignoring WiFi AP with unknown BSSID..");
-                return TRUE;
-        }
-
-        len = get_ssid_from_bss (bss, ssid);
-        if (len == 0 || g_str_has_suffix (ssid, "_nomap")) {
-                g_debug ("SSID for WiFi AP '%s' missing or has '_nomap' suffix."
-                         ", Ignoring..",
-                         bssid);
-                return TRUE;
-        }
-
-        return FALSE;
+        G_OBJECT_CLASS (gclue_wps_ichnaea_parent_class)->finalize (object);
 }
 
 static void
-gclue_mozilla_finalize (GObject *object)
+gclue_wps_ichnaea_init (GClueWpsIchnaea *self)
 {
-        GClueMozilla *mozilla = GCLUE_MOZILLA (object);
-
-        g_clear_weak_pointer (&mozilla->priv->wifi);
-
-        G_OBJECT_CLASS (gclue_mozilla_parent_class)->finalize (object);
+        gclue_wps_set_callbacks (GCLUE_WPS (self),
+                                 gclue_wps_ichnaea_create_query,
+                                 gclue_wps_ichnaea_parse_response,
+                                 gclue_wps_ichnaea_create_submit_query);
 }
 
 static void
-gclue_mozilla_init (GClueMozilla *mozilla)
-{
-        mozilla->priv = gclue_mozilla_get_instance_private (mozilla);
-        mozilla->priv->wifi = NULL;
-        mozilla->priv->tower_valid = FALSE;
-        mozilla->priv->bss_submitted = FALSE;
-}
-
-static void
-gclue_mozilla_class_init (GClueMozillaClass *klass)
+gclue_wps_ichnaea_class_init (GClueWpsIchnaeaClass *klass)
 {
         GObjectClass *object_class = G_OBJECT_CLASS (klass);
 
-        object_class->finalize = gclue_mozilla_finalize;
+        object_class->finalize = gclue_wps_ichnaea_finalize;
 }
 
-GClueMozilla *
-gclue_mozilla_get_singleton (void)
+GClueWps *
+gclue_wps_ichnaea_get_singleton (void)
 {
-        static GClueMozilla *mozilla = NULL;
+        static GClueWpsIchnaea *ichnaea = NULL;
 
-        if (!mozilla) {
-                mozilla = g_object_new (GCLUE_TYPE_MOZILLA, NULL);
-                g_object_add_weak_pointer (G_OBJECT (mozilla), (gpointer) &mozilla);
+        if (!ichnaea) {
+                ichnaea = g_object_new (GCLUE_TYPE_WPS_ICHNAEA, NULL);
+                g_object_add_weak_pointer (G_OBJECT (ichnaea), (gpointer) &ichnaea);
         } else
-                g_object_ref (mozilla);
+                g_object_ref (ichnaea);
 
-        return mozilla;
-}
-
-void
-gclue_mozilla_set_wifi (GClueMozilla *mozilla,
-                        GClueWifi *wifi)
-{
-        g_return_if_fail (GCLUE_IS_MOZILLA (mozilla));
-
-        if (mozilla->priv->wifi == wifi)
-                return;
-
-        g_clear_weak_pointer (&mozilla->priv->wifi);
-
-        if (!wifi) {
-                return;
-        }
-
-        mozilla->priv->wifi = wifi;
-        g_object_add_weak_pointer (G_OBJECT (mozilla->priv->wifi),
-                                   (gpointer) &mozilla->priv->wifi);
-}
-
-gboolean
-gclue_mozilla_test_set_wifi (GClueMozilla *mozilla,
-                             GClueWifi *old, GClueWifi *new)
-{
-        if (mozilla->priv->wifi != old)
-                return FALSE;
-
-        gclue_mozilla_set_wifi (mozilla, new);
-        return TRUE;
-}
-
-void
-gclue_mozilla_set_bss_dirty (GClueMozilla *mozilla)
-{
-        g_return_if_fail (GCLUE_IS_MOZILLA (mozilla));
-
-        mozilla->priv->bss_submitted = FALSE;
-}
-
-static gboolean gclue_mozilla_tower_identical (const GClue3GTower *t1,
-                                               const GClue3GTower *t2)
-{
-        return g_strcmp0 (t1->opc, t2->opc) == 0 && t1->lac == t2->lac &&
-                t1->cell_id == t2->cell_id && t1->tec == t2->tec;
-}
-
-void
-gclue_mozilla_set_tower (GClueMozilla *mozilla,
-                         const GClue3GTower *tower)
-{
-        g_return_if_fail (GCLUE_IS_MOZILLA (mozilla));
-
-        if (!tower ||
-            !(tower->tec > GCLUE_TOWER_TEC_UNKNOWN
-              && tower->tec <= GCLUE_TOWER_TEC_MAX_VALID)) {
-                mozilla->priv->tower_valid = FALSE;
-                return;
-        }
-
-        if (mozilla->priv->tower_valid &&
-            mozilla->priv->tower_submitted) {
-                mozilla->priv->tower_submitted =
-                        gclue_mozilla_tower_identical (&mozilla->priv->tower,
-                                                       tower);
-        } else
-                mozilla->priv->tower_submitted = FALSE;
-
-        mozilla->priv->tower = *tower;
-        mozilla->priv->tower_valid = TRUE;
-}
-
-gboolean
-gclue_mozilla_has_tower (GClueMozilla *mozilla)
-{
-        g_return_val_if_fail (GCLUE_IS_MOZILLA (mozilla), FALSE);
-
-        return mozilla->priv->tower_valid;
-}
-
-GClue3GTower *
-gclue_mozilla_get_tower (GClueMozilla *mozilla)
-{
-        g_return_val_if_fail (GCLUE_IS_MOZILLA (mozilla), NULL);
-
-        if (!mozilla->priv->tower_valid)
-                return NULL;
-
-        return &mozilla->priv->tower;
+        return GCLUE_WPS (ichnaea);
 }

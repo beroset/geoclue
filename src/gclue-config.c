@@ -40,6 +40,7 @@ struct _GClueConfigPrivate
         gsize num_agents;
 
         char *wifi_url;
+        char *wifi_method;
         gboolean wifi_submit;
         gboolean enable_nmea_source;
         gboolean enable_3g_source;
@@ -349,6 +350,12 @@ load_wifi_config (GClueConfig *config)
         if (priv->wifi_url && priv->wifi_url[0] == '\0')
                 g_clear_pointer (&priv->wifi_url, g_free);
 
+        load_string_value (config, "wifi", "method", &priv->wifi_method);
+        if (priv->wifi_method && priv->wifi_method[0] == '\0')
+                g_clear_pointer (&priv->wifi_method, g_free);
+        if (!priv->wifi_method)
+                priv->wifi_method = g_strdup ("ichnaea");
+
         load_boolean_value (config, "wifi", "submit-data", &priv->wifi_submit);
 
         load_string_value (config, "wifi", "submission-url", &priv->wifi_submit_url);
@@ -500,23 +507,29 @@ enabled_disabled (gboolean value)
         return (value ? "enabled" : "disabled");
 }
 
-static char *
-redact_api_key (char *url)
+static gchar *
+redact_api_key (gchar *url)
 {
-        char *match;
+        gchar *match;
+        const gchar *keys[] = {
+                "key=",
+                "apikey=",
+        };
 
         if (!string_present (url))
                 return NULL;
 
-        match = g_strrstr (url, "key=");
-        if (match && match > url && (*(match - 1) == '?' || *(match - 1) == '&')
-            && *(match + 4) != '\0') {
-                GString *s = g_string_new (url);
-                g_string_replace (s, match + 4, "<redacted>", 1);
-                return g_string_free (s, FALSE);
-        } else {
-                return g_strdup (url);
+        for (int i = 0; i < G_N_ELEMENTS(keys); i++) {
+                const gchar *key = keys[i];
+                match = g_strrstr (url, key);
+                if (match && match > url && (*(match - 1) == '?' || *(match - 1) == '&')
+                    && *(match + strlen(key)) != '\0') {
+                        GString *s = g_string_new (url);
+                        g_string_replace (s, match + strlen(key), "<redacted>", 1);
+                        return g_string_free (s, FALSE);
+                }
         }
+        return g_strdup (url);
 }
 
 static void
@@ -546,6 +559,8 @@ gclue_config_print (GClueConfig *config)
                  enabled_disabled (priv->enable_modem_gps_source));
         g_debug ("WiFi source: %s",
                  enabled_disabled (priv->enable_wifi_source));
+        g_debug ("\tWiFi method: %s",
+                 string_or_none (priv->wifi_method));
         {
                 g_autofree char *redacted_locate_url =
                         redact_api_key (priv->wifi_url);
@@ -614,6 +629,7 @@ gclue_config_init (GClueConfig *config)
         priv->enable_ip_source = TRUE;
 
         /* Default values */
+        priv->wifi_method = g_strdup (DEFAULT_WIFI_METHOD);
         priv->wifi_url = g_strdup (DEFAULT_WIFI_URL);
         priv->wifi_submit_url = g_strdup (DEFAULT_WIFI_SUBMIT_URL);
         priv->wifi_submit_nick = g_strdup (DEFAULT_WIFI_SUBMIT_NICK);
@@ -784,6 +800,12 @@ const char *
 gclue_config_get_nmea_socket (GClueConfig *config)
 {
         return config->priv->nmea_socket;
+}
+
+const char *
+gclue_config_get_wifi_method (GClueConfig *config)
+{
+        return config->priv->wifi_method;
 }
 
 const char *
