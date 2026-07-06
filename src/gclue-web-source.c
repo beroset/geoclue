@@ -671,6 +671,20 @@ on_submit_source_location_notify (GObject    *source_object,
                                           web);
 }
 
+static void connect_object_once (gpointer     instance,
+                                 const gchar *signal,
+                                 GCallback    c_handler,
+                                 gpointer     gobject,
+                                 GConnectFlags flags)
+{
+    gulong id = g_signal_handler_find (instance, G_SIGNAL_MATCH_FUNC | G_SIGNAL_MATCH_DATA,
+                                       0, 0, 0, c_handler, gobject);
+    if (id != 0)
+        return;
+
+    g_signal_connect_object (instance, signal, c_handler, gobject, flags);
+}
+
 /**
  * gclue_web_source_set_submit_source:
  * @source: a #GClueWebSource
@@ -688,11 +702,13 @@ gclue_web_source_set_submit_source (GClueWebSource      *web,
         if (GCLUE_WEB_SOURCE_GET_CLASS (web)->create_submit_query == NULL)
                 return;
 
-        g_signal_connect_object (G_OBJECT (submit_source),
-                                 "notify::location",
-                                 G_CALLBACK (on_submit_source_location_notify),
-                                 G_OBJECT (web),
-                                 0);
+        /* This function might be called more than once with the same pair
+         * (web, submit_source), so we want to avoid connecting the signal multiple times */
+        connect_object_once (G_OBJECT (submit_source),
+                             "notify::location",
+                             G_CALLBACK (on_submit_source_location_notify),
+                             G_OBJECT (web),
+                             0);
 
         on_submit_source_location_notify (G_OBJECT (submit_source), NULL, web);
 }
