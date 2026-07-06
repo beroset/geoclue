@@ -30,19 +30,13 @@
   Fedora:
 
   ```shell
-  sudo dnf install ModemManager-devel
-  sudo dnf install avahi-devel
-  sudo dnf install avahi-glib-devel
-  sudo dnf install libnotify-devel
+  sudo dnf install ModemManager-devel avahi-devel avahi-glib-devel libnotify-devel
   ```
 
   Debian and Ubuntu:
 
   ```shell
-  sudo apt install modemmanager-dev
-  sudo apt install libavahi-client-dev
-  sudo apt install libavahi-glib-dev
-  sudo apt install libnotify-dev
+  sudo apt install modemmanager-dev libavahi-client-dev libavahi-glib-dev libnotify-dev
   ```
 
 - [Install meson](https://mesonbuild.com/Getting-meson.html).
