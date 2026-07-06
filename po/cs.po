@@ -1,0 +1,114 @@
+# Czech translation for geoclue-2.
+# Copyright (C) 2026 geoclue-2's authors
+# This file is distributed under the same license as the geoclue-2.0 package.
+# Daniel Rusek <mail@asciiwolf.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: geoclue-2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-27 19:26+0200\n"
+"PO-Revision-Date: 2026-07-07 00:48+0200\n"
+"Last-Translator: Daniel Rusek <mail@asciiwolf.com>\n"
+"Language-Team: Czech\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: demo/agent.c:39 src/gclue-main.c:48
+msgid "Display version number"
+msgstr "Zobrazit číslo verze"
+
+#: demo/agent.c:116 src/gclue-main.c:170
+msgid "GeoClue"
+msgstr "GeoClue"
+
+#: demo/gclue-service-agent.c:158
+#, c-format
+msgid "Geolocation service in use\n"
+msgstr "Služba geolokace používána\n"
+
+#: demo/gclue-service-agent.c:160
+#, c-format
+msgid "Geolocation service not in use\n"
+msgstr "Služba geolokace není používána\n"
+
+#: demo/gclue-service-agent.c:354
+#, c-format
+msgid "Allow '%s' to access your location information?"
+msgstr "Povolit aplikaci „%s“ přistupovat k informacím o vaší poloze?"
+
+#: demo/gclue-service-agent.c:363
+msgid "Geolocation"
+msgstr "Geolokace"
+
+#: demo/gclue-service-agent.c:373
+msgid "Yes"
+msgstr "Ano"
+
+#: demo/gclue-service-agent.c:379
+msgid "No"
+msgstr "Ne"
+
+#: demo/where-am-i.c:42
+msgid "Exit after T seconds. Default: 30"
+msgstr "Ukončit po T sekundách. Výchozí: 30"
+
+#: demo/where-am-i.c:49
+msgid ""
+"Only report location update after T seconds. Default: 0 (report new location "
+"without any delay)"
+msgstr ""
+"Hlásit aktualizaci polohy pouze po T sekundách. Výchozí: 0 (hlásit novou "
+"polohu bez zpoždění)"
+
+#: demo/where-am-i.c:57
+msgid ""
+"Request accuracy level A. Country = 1, City = 4, Neighborhood = 5, Street = "
+"6, Exact = 8."
+msgstr ""
+"Požadovaná úroveň přesnosti A. Země = 1, město = 4, čtvrť = 5, ulice = 6, "
+"přesné = 8."
+
+#: demo/geoclue-demo-agent.desktop.in.in:2
+msgid "Geoclue Demo agent"
+msgstr "Demo agent Geoclue"
+
+#: demo/geoclue-demo-agent.desktop.in.in:3
+msgid "Demo geoclue agent"
+msgstr "Demo agent geoclue"
+
+#: demo/geoclue-demo-agent.desktop.in.in:4
+#: demo/geoclue-where-am-i.desktop.in.in:5
+msgid "geolocation;"
+msgstr "geolokace;"
+
+#: demo/geoclue-where-am-i.desktop.in.in:2
+msgid "Where am I?"
+msgstr "Kde jsem?"
+
+#: demo/geoclue-where-am-i.desktop.in.in:3
+msgid "Demo geolocation application"
+msgstr "Demo aplikace pro geolokaci"
+
+#: demo/geoclue-where-am-i.desktop.in.in:4
+msgid "Find your current location"
+msgstr "Zjistěte svou aktuální polohu"
+
+#: src/gclue-main.c:55
+msgid "Exit after T seconds of inactivity, 0 for never. Default: 60"
+msgstr "Ukončit po T sekundách nečinnosti, 0 pro nikdy. Výchozí: 60"
+
+#: src/gclue-main.c:62
+msgid "Enable submission of network data"
+msgstr "Povolit odesílání síťových dat"
+
+#: src/gclue-main.c:69
+msgid "Nickname to submit network data under (empty or 2 to 32 characters)"
+msgstr "Přezdívka pro odesílání síťových dat (prázdné nebo 2 až 32 znaků)"
+
+#: src/gclue-main.c:76
+msgid "Path to nmea UNIX socket"
+msgstr "Cesta k UNIXovému soketu nmea"
