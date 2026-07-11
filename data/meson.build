@@ -66,10 +66,13 @@ if get_option('enable-backend')
 
     systemd = dependency('systemd', required: false)
     if dbus_srv_user != 'root'
-        if systemd.found()
-            sysusers_dir = systemd.get_variable(pkgconfig: 'sysusersdir')
-        else
-            sysusers_dir = '/usr/lib/sysusers.d'
+        sysusers_dir = get_option('systemd-sysusers-dir')
+        if sysusers_dir == ''
+            if systemd.found()
+                sysusers_dir = systemd.get_variable(pkgconfig: 'sysusersdir')
+            else
+                sysusers_dir = '/usr/lib/sysusers.d'
+            endif
         endif
         configure_file(output: 'geoclue-sysusers.conf',
                        input: 'geoclue-sysusers.conf.in',
