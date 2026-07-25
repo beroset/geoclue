@@ -79,6 +79,7 @@ gclue_hybris_source_finalize (GObject *object)
 static void
 gclue_hybris_source_class_init (GClueHybrisSourceClass *klass)
 {
+        g_warning("HYBRIS CLASS INIT");
         GObjectClass *object_class;
         GClueLocationSourceClass *source_class;
 
@@ -94,6 +95,7 @@ gclue_hybris_source_class_init (GClueHybrisSourceClass *klass)
 static void
 gclue_hybris_source_init (GClueHybrisSource *source)
 {
+        g_warning("HYBRIS INSTANCE INIT");
         g_object_set (G_OBJECT (source),
                       "available-accuracy-level",
                       GCLUE_ACCURACY_LEVEL_EXACT,
@@ -114,6 +116,7 @@ GClueHybrisSource *
 gclue_hybris_source_get_singleton (void)
 {
         static GClueHybrisSource *source = NULL;
+        g_warning("HYBRIS SINGLETON CREATED");
 
         if (source == NULL) {
                 source = g_object_new (GCLUE_TYPE_HYBRIS_SOURCE,
