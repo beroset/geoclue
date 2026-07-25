@@ -63,7 +63,8 @@ if get_option('compass')
 endif
 
 if get_option('hybris-source')
-    sources += [ 'gclue-hybris.c', 'gclue-hybris.h' ]
+    geoclue_deps += [ dependency('libhardware'), dependency('android-headers') ]
+    sources += [ 'gclue-hybris.h', 'gclue-hybris.c', 'hybris-gnss.h', 'hybris-gnss.c' ]
 endif
 
 c_args = [ '-DG_LOG_DOMAIN="Geoclue"' ]
