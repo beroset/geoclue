@@ -22,7 +22,7 @@
 #include <glib.h>
 
 #include "gclue-enum-types.h"
-#include "gclue-hybris.h"
+#include "gclue-hybris-source.h"
 #include "gclue-location.h"
 #include "hybris-gnss.h"
 
@@ -60,6 +60,10 @@ on_location (const HybrisLocation *loc,
         gclue_location_source_set_location (
                         GCLUE_LOCATION_SOURCE (user_data),
                         location);
+        g_debug("Hybris fix %.6f %.6f accuracy %.1f",
+                loc->latitude,
+                loc->longitude,
+                loc->accuracy);
 }
 
 static void
@@ -131,6 +135,7 @@ gclue_hybris_source_start (GClueLocationSource *location_source)
 {
         GClueLocationSourceClass *base_class;
         GClueLocationSourceStartResult result;
+        g_debug("Starting Hybris GNSS backend");
 
         base_class =
                 GCLUE_LOCATION_SOURCE_CLASS (gclue_hybris_source_parent_class);
@@ -149,6 +154,7 @@ gclue_hybris_source_stop (GClueLocationSource *location_source)
 {
         GClueLocationSourceClass *base_class;
         GClueLocationSourceStopResult result;
+        g_debug("Stopping Hybris GNSS backend");
 
         base_class =
                 GCLUE_LOCATION_SOURCE_CLASS (gclue_hybris_source_parent_class);
