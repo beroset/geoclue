@@ -10,16 +10,14 @@ static gpointer callback_data = NULL;
 
 static GMainContext *main_context = NULL;
 
-static HybrisLocation pending_location;
-
-static volatile gboolean running = FALSE;
+static gboolean initialized = FALSE;
 
 static gboolean
 deliver_location(gpointer data)
 {
         HybrisLocation *loc = data;
 
-        if (running && location_callback)
+        if (location_callback)
                 location_callback(loc, callback_data);
 
         g_free(loc);
@@ -31,14 +29,13 @@ location_cb(GpsLocation *loc)
 {
         HybrisLocation *copy = g_new(HybrisLocation, 1);
 
-        copy->latitude = loc->latitude;
-        pending_location.latitude = loc->latitude;
-        pending_location.longitude = loc->longitude;
-        pending_location.altitude = loc->altitude;
-        pending_location.accuracy = loc->accuracy;
-        pending_location.speed = loc->speed;
-        pending_location.heading = loc->bearing;
-        pending_location.timestamp_ms = loc->timestamp;
+        copy->latitude     = loc->latitude;
+        copy->longitude    = loc->longitude;
+        copy->altitude     = loc->altitude;
+        copy->accuracy     = loc->accuracy;
+        copy->speed        = loc->speed;
+        copy->heading      = loc->bearing;
+        copy->timestamp_ms = loc->timestamp;
 
         g_main_context_invoke(main_context,
                       deliver_location,
@@ -60,6 +57,9 @@ static GpsCallbacks callbacks = {
 static gboolean
 hybris_gnss_init(void)
 {
+        if (initialized)
+                return TRUE;
+
         int error;
         hw_module_t *module = NULL;
         struct gps_device_t *device;
@@ -81,28 +81,31 @@ hybris_gnss_init(void)
         if (gps->init(&callbacks) != 0)
                 return FALSE;
 
+        initialized = TRUE;
         return TRUE;
 }
 
 gboolean
 hybris_gnss_start(HybrisLocationFunc callback,
-                                  gpointer user_data)
+                  gpointer user_data)
 {
-        gboolean retval = TRUE;
+        g_return_val_if_fail(callback != NULL, FALSE);
+
+        if (!hybris_gnss_init())
+                return FALSE;
+
         location_callback = callback;
         callback_data = user_data;
-        if (hybris_gnss_init())
-                gps->start();
-        else
-                retval = FALSE;
-        running = retval;
-        return retval;
+
+        if (gps->start() != 0)
+                return FALSE;
+
+        return TRUE;
 }
 
 void
 hybris_gnss_stop(void)
 {
-        running = FALSE;
         location_callback = NULL;
         callback_data = NULL;
         if (gps)
