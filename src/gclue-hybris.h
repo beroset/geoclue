@@ -19,51 +19,48 @@
  * Authors: Ed Beroset <beroset@ieee.org>
  */
 
-#ifndef GCLUE_HYBRIS_H
-#define GCLUE_HYBRIS_H
+#ifndef GCLUE_HYBRIS_SOURCE_H
+#define GCLUE_HYBRIS_SOURCE_H
 
 #include <glib.h>
 #include <gio/gio.h>
+
 #include "gclue-location-source.h"
 
 G_BEGIN_DECLS
 
-GType gclue_hybris_get_type (void) G_GNUC_CONST;
+#define GCLUE_TYPE_HYBRIS_SOURCE \
+        (gclue_hybris_source_get_type())
 
-#define GCLUE_TYPE_HYBRIS                  (gclue_hybris_get_type ())
-#define GCLUE_HYBRIS(obj)                  (G_TYPE_CHECK_INSTANCE_CAST ((obj), GCLUE_TYPE_HYBRIS, GClueHYBRIS))
-#define GCLUE_IS_HYBRIS(obj)               (G_TYPE_CHECK_INSTANCE_TYPE ((obj), GCLUE_TYPE_HYBRIS))
-#define GCLUE_HYBRIS_CLASS(klass)          (G_TYPE_CHECK_CLASS_CAST ((klass), GCLUE_TYPE_HYBRIS, GClueHYBRISClass))
-#define GCLUE_IS_HYBRIS_CLASS(klass)       (G_TYPE_CHECK_CLASS_TYPE ((klass), GCLUE_TYPE_HYBRIS))
-#define GCLUE_HYBRIS_GET_CLASS(obj)        (G_TYPE_INSTANCE_GET_CLASS ((obj), GCLUE_TYPE_HYBRIS, GClueHYBRISClass))
+#define GCLUE_HYBRIS_SOURCE(obj) \
+        (G_TYPE_CHECK_INSTANCE_CAST ((obj), \
+         GCLUE_TYPE_HYBRIS_SOURCE, \
+         GClueHybrisSource))
 
-/**
- * GClueHYBRIS:
- *
- * All the fields in the #GClueHYBRIS structure are private and should never be accessed directly.
-**/
-typedef struct _GClueHYBRIS        GClueHYBRIS;
-typedef struct _GClueHYBRISClass   GClueHYBRISClass;
-typedef struct _GClueHYBRISPrivate GClueHYBRISPrivate;
+#define GCLUE_IS_HYBRIS_SOURCE(obj) \
+        (G_TYPE_CHECK_INSTANCE_TYPE ((obj), \
+         GCLUE_TYPE_HYBRIS_SOURCE))
 
-struct _GClueHYBRIS {
-        /* <private> */
+typedef struct _GClueHybrisSource        GClueHybrisSource;
+typedef struct _GClueHybrisSourceClass   GClueHybrisSourceClass;
+typedef struct _GClueHybrisSourcePrivate GClueHybrisSourcePrivate;
+
+struct _GClueHybrisSource {
         GClueLocationSource parent_instance;
-        GClueHYBRISPrivate *priv;
+
+        GClueHybrisSourcePrivate *priv;
 };
 
-/**
- * GClueHYBRISClass:
- *
- * All the fields in the #GClueHYBRISClass structure are private and should never be accessed directly.
-**/
-struct _GClueHYBRISClass {
-        /* <private> */
+struct _GClueHybrisSourceClass {
         GClueLocationSourceClass parent_class;
 };
 
-GClueHYBRIS * gclue_hybris_get_singleton (void);
+GType
+gclue_hybris_source_get_type (void) G_GNUC_CONST;
+
+GClueHybrisSource *
+gclue_hybris_source_get_singleton (void);
 
 G_END_DECLS
 
-#endif /* GCLUE_HYBRIS_H */
+#endif
