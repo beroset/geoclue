@@ -46,6 +46,7 @@ struct _GClueConfigPrivate
         gboolean enable_modem_gps_source;
         gboolean enable_wifi_source;
         gboolean enable_compass;
+        gboolean enable_hybris_source;
         gboolean enable_static_source;
         char *wifi_submit_url;
         char *wifi_submit_nick;
@@ -204,7 +205,7 @@ load_app_configs (GClueConfig *config)
 {
         const char *known_groups[] = { "agent", "wifi", "3g", "cdma",
                                        "modem-gps", "network-nmea", "compass",
-                                       "static-source", NULL };
+                                       "static-source", "hybris-source", NULL };
         GClueConfigPrivate *priv = config->priv;
         gsize num_groups = 0, i;
         g_auto(GStrv) groups = NULL;
@@ -380,6 +381,13 @@ load_static_source_config (GClueConfig *config)
 }
 
 static void
+load_hybris_source_config (GClueConfig *config)
+{
+        load_boolean_value (config, "hybris-source", "enable",
+                            &config->priv->enable_hybris_source);
+}
+
+static void
 load_config_file (GClueConfig *config, const char *path) {
         g_autoptr(GError) error = NULL;
 
@@ -403,6 +411,7 @@ load_config_file (GClueConfig *config, const char *path) {
         load_network_nmea_config (config);
         load_compass_config (config);
         load_static_source_config (config);
+        load_hybris_source_config (config);
 }
 
 static void
@@ -501,6 +510,8 @@ gclue_config_print (GClueConfig *config)
                  enabled_disabled (priv->wifi_submit));
         g_debug ("\tWiFi submission nickname: %s",
                  string_or_none (priv->wifi_submit_nick));
+        g_debug ("Hybris source: %s",
+                 enabled_disabled (priv->enable_hybris_source));
         g_debug ("Static source: %s",
                  enabled_disabled (priv->enable_static_source));
         g_debug ("Compass: %s",
@@ -771,6 +782,12 @@ gboolean
 gclue_config_get_enable_nmea_source (GClueConfig *config)
 {
         return config->priv->enable_nmea_source;
+}
+
+gboolean
+gclue_config_get_enable_hybris_source (GClueConfig *config)
+{
+        return config->priv->enable_hybris_source;
 }
 
 void
