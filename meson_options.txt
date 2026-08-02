@@ -46,6 +46,9 @@ option('dbus-sys-dir',
 option('systemd-system-unit-dir',
        type: 'string',
        description: 'Directory for systemd service files')
+option('systemd-sysusers-dir',
+       type: 'string',
+       description: 'Directory for systemd sysusers files')
 option('dbus-srv-user',
        type: 'string', value: 'root',
        description: 'The user (existing) as which the service will run')
