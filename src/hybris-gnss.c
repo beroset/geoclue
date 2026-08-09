@@ -52,6 +52,14 @@ static GpsCallbacks callbacks = {
         .size = sizeof(GpsCallbacks),
         .location_cb = location_cb,
         .status_cb = status_cb,
+#if 0
+  sv_status_callback,
+  nmea_callback,
+  set_capabilities_callback,
+  acquire_wakelock_callback,
+  release_wakelock_callback,
+  create_thread_callback,
+#endif
 };
 
 static gboolean
